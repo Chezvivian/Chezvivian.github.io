@@ -1,6 +1,6 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var FALL = 1.6, JUDGE_Y = 0.84, NOTE_H = 30;
+  var FALL = 2.0, JUDGE_Y = 0.84, NOTE_H = 30;
   var chart, notes = [], mode = "play", running = false;
   var runId = 0, silentEl, playTimer, ctx, audioEl, t0perf, ctxStart, lead, hits, misses, curPose = "flat", poseUntil = 0;
   var notesEl = { left: $("notesL"), right: $("notesR") };
@@ -101,7 +101,7 @@
       if (best.got.left !== undefined && best.got.right !== undefined) resolve(best, true);
       else say("还差一只脚", "bad");
     } else if (best.side === side) resolve(best, true);
-    else resolve(best, false);
+    else say("再来", "bad"); // 按错边不扣分，还可以在判定窗口内改按另一只脚
   }
 
   function frame() {

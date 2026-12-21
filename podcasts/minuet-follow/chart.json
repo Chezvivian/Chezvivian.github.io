@@ -10,7 +10,7 @@
  "bpm": 120,
  "beat_sec": 0.5,
  "leadin": 2,
- "hit_window": 0.25,
+ "hit_window": 0.4,
  "notes": [
   {
    "time": 0,
