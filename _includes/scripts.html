@@ -1,4 +1,5 @@
 <script src="{{ base_path }}/assets/js/main.min.js"></script>
 
 {% include analytics.html %}
+{% if site.goatcounter and page.analytics != false %}{% include goatcounter.html %}{% endif %}
 {% include /comments-providers/scripts.html %}

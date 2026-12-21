@@ -107,3 +107,17 @@
     position: relative;  
     z-index: 5;  
 }  
+/* Sidebar visit counter (GoatCounter; numbers are filled in by _includes/goatcounter.html) */
+.sidebar .site-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 1em;
+  padding-top: 0.6em;
+  border-top: 1px solid $border-color;
+  font-family: $sans-serif;
+  font-size: $type-size-6;
+  color: $gray;
+}
+.sidebar .site-stats[hidden] { display: none; }
+.sidebar .site-stats b { font-weight: 600; color: $text-color; font-variant-numeric: tabular-nums; }

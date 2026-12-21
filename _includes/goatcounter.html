@@ -1,0 +1,71 @@
+{% comment %}
+  GoatCounter visit counter + sidebar display. Included from scripts.html on every page.
+  Enabled when `goatcounter: <site code>` is set in _config.yml.
+
+  - count.js is self-hosted (assets/js/goatcounter/) so it loads fast from mainland China;
+    hits and counter reads still go to https://<code>.goatcounter.com.
+  - This is a normal multi-page site, so count.js's default "count on page load" is enough.
+  - NOTE: this site uses compress_html, which collapses newlines in production, so inline JS
+    below must not use // comments (they would swallow the rest of the script). Use /* */.
+{% endcomment %}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count"
+        async src="{{ site.baseurl }}/assets/js/goatcounter/count.js"></script>
+<script>
+(function () {
+    var box = document.getElementById('site-stats');
+    if (!box) return;   /* only pages with the author sidebar show the numbers */
+
+    var API = 'https://{{ site.goatcounter }}.goatcounter.com/counter/TOTAL.json';
+    /* sessionStorage is shared per origin (also with /class/), so the key carries the site code */
+    var CACHE_KEY = 'gc_site_stats_v1_{{ site.goatcounter }}';
+    var CACHE_TTL = 10 * 60 * 1000;   /* GoatCounter itself caches counter results for up to 4 hours */
+
+    /* YYYY-MM-DD in UTC+8 */
+    function today() {
+        return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    function readCache() {
+        try {
+            var c = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+            if (c && c.day === today()) return c;
+        } catch (e) {}
+        return null;
+    }
+
+    function render(c) {
+        if (!c || (c.total == null && c.today == null)) return;   /* got nothing: stay hidden */
+        box.querySelector('[data-stat="total"]').textContent = c.total == null ? '–' : c.total;
+        box.querySelector('[data-stat="today"]').textContent = c.today == null ? '–' : c.today;
+        box.hidden = false;
+    }
+
+    /* 200 -> formatted count string; 404 -> "no data in this range" => '0'; anything else -> null */
+    function fetchCount(query, cb) {
+        var x = new XMLHttpRequest();
+        x.open('GET', API + query);
+        x.timeout = 8000;
+        x.onload = function () {
+            if (x.status === 200) {
+                try { return cb(String(JSON.parse(x.responseText).count)); } catch (e) {}
+            }
+            cb(x.status === 404 ? '0' : null);
+        };
+        x.onerror = x.ontimeout = function () { cb(null); };
+        x.send();
+    }
+
+    var cached = readCache();
+    render(cached);
+    if (cached && Date.now() - cached.t < CACHE_TTL) return;
+
+    var d = today(), result = { day: d, t: Date.now(), total: null, today: null }, left = 2;
+    function done() {
+        if (--left) return;
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(result)); } catch (e) {}
+        render(result);
+    }
+    fetchCount('', function (n) { result.total = n; done(); });
+    fetchCount('?start=' + d + '&end=' + d, function (n) { result.today = n; done(); });
+})();
+</script>

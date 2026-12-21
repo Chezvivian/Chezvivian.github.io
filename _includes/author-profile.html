@@ -120,4 +120,11 @@
 {% endif %}
     </ul>
   </div>
+
+  {% if site.goatcounter %}
+  <div class="site-stats" id="site-stats" hidden>
+    <span>Views <b data-stat="total">–</b></span>
+    <span>Today <b data-stat="today">–</b></span>
+  </div>
+  {% endif %}
 </div>

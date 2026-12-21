@@ -77,6 +77,11 @@ analytics:
   google:
     tracking_id          :
 
+# Visit counter (GoatCounter, https://www.goatcounter.com)
+# Put the site code here to enable (e.g. "xxx" for xxx.goatcounter.com); leave empty to disable.
+# Dashboard: https://<code>.goatcounter.com
+goatcounter              : "chezvivian-home"
+
 
 # Site Author
 author:
