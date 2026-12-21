@@ -1,0 +1,50 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#e9eef8;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#33405a;overflow:hidden;touch-action:manipulation;user-select:none}
+#app{position:relative;height:100vh;height:100dvh;max-width:480px;margin:0 auto;background:#f6f8fd;display:flex;flex-direction:column;padding:8px;gap:8px;box-shadow:0 0 30px rgba(60,80,140,.15)}
+#top{background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 2px 8px rgba(60,80,140,.08)}
+.row1,.row2{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;color:#5a6a90}
+#action{font-size:24px;font-weight:800;color:#e8541a;margin:2px 0}
+#progress{font-size:14px;color:#5a6a90}
+#cues{display:flex;gap:10px;margin:2px 0 4px}
+#cues span{flex:1;text-align:center;font-size:20px;font-weight:800;border-radius:10px;background:#eef1f8;color:#9aa6c4;padding:2px 0;transition:.08s}
+#cues span.on{background:#ffd34d;color:#5a3a00;transform:scale(1.08)}
+#bar{height:6px;background:#e3e8f4;border-radius:3px;overflow:hidden}
+#barfill{display:block;height:100%;width:0;background:#6c8cff}
+#lanes{position:relative;flex:1;min-height:0;display:flex;gap:8px}
+.lane{position:relative;flex:1;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(60,80,140,.08)}
+.lane-title{position:absolute;top:0;padding:6px 0 4px;background:rgba(255,255,255,.92);left:0;right:0;text-align:center;font-weight:800;font-size:15px;z-index:2}
+#laneL .lane-title{color:#2f55e0}#laneR .lane-title{color:#e8741a}
+.notes{position:absolute;inset:0}
+.note{position:absolute;left:10%;width:80%;height:30px;border-radius:15px;will-change:transform;top:0;color:#fff;font-weight:800;text-align:center;line-height:30px;font-size:15px}
+.note.L{background:#6c8cff}.note.R{background:#ffa24c}.note.B{background:#f2c200;color:#5a3a00}
+.note.hit{opacity:0;transition:opacity .2s}
+.note.miss{opacity:.25}
+#judge{position:absolute;left:0;right:0;height:6px;border-radius:3px;background:#ffc400;box-shadow:0 0 10px #ffc400;pointer-events:none;z-index:3}
+#laneL.flash{outline:4px solid #6c8cff}#laneR.flash{outline:4px solid #ffa24c}
+#feedback{position:absolute;left:0;right:0;text-align:center;font-size:34px;font-weight:900;pointer-events:none;opacity:0;z-index:4;transition:opacity .3s}
+#feedback.show{opacity:1;transition:none}
+#feedback.good{color:#1fa35a}#feedback.bad{color:#e0443e}
+#stage{background:#fff;border-radius:16px;padding:4px 8px;text-align:center;box-shadow:0 2px 8px rgba(60,80,140,.08)}
+#kid{height:min(20vh,150px);width:auto;display:block;margin:0 auto}
+#hint{font-size:15px;font-weight:700;color:#5a6a90;min-height:20px}
+.leg .legshape{transform-box:view-box;transform-origin:89px 124px;transition:transform .12s}
+#legR .legshape{transform-origin:151px 124px}
+#kid.pose-left #legL .legshape{transform:rotate(100deg)}
+#kid.pose-right #legR .legshape{transform:rotate(-100deg)}
+#kid.pose-both #legL .legshape{transform:rotate(100deg)}
+#kid.pose-both #legR .legshape{transform:rotate(-100deg)}
+#pads{display:flex;gap:10px}
+.pad{flex:1;height:min(12vh,84px);border:0;border-radius:20px;color:#fff;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.padL{background:#6c8cff}.padR{background:#ffa24c}
+.pad.down{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+#overlay{position:absolute;inset:0;background:rgba(246,248,253,.92);display:flex;align-items:center;justify-content:center;z-index:10}
+#overlay.hidden,.hidden{display:none}
+.card{background:#fff;border-radius:24px;padding:24px 20px;text-align:center;width:88%;box-shadow:0 6px 24px rgba(60,80,140,.18)}
+.card h2{margin:0 0 8px;font-size:28px}
+.card p{font-size:18px;line-height:1.6;margin:8px 0}
+.card .small{font-size:13px;color:#6b7896}
+.big{display:block;width:100%;margin:10px 0 0;padding:14px;font-size:22px;font-weight:800;font-family:inherit;border:0;border-radius:18px;background:#6c8cff;color:#fff;cursor:pointer}
+.big.alt{background:#fff;color:#4a63c9;border:2px solid #6c8cff}
+

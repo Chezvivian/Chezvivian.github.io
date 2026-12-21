@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>小步舞曲跟练</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="row1">
+      <h1>小步舞曲跟练</h1>
+      <div id="clock">00:00 / 01:00</div>
+    </div>
+    <div class="row2">
+      <div id="action">准备好了吗？</div>
+      <div id="progress">0 / 0</div>
+    </div>
+    <div id="cues"><span>一</span><span>二</span><span>三</span></div>
+    <div id="bar"><i id="barfill"></i></div>
+  </header>
+
+  <main id="lanes">
+    <div class="lane" id="laneL"><div class="lane-title">L 左脚</div><div class="notes" id="notesL"></div></div>
+    <div class="lane" id="laneR"><div class="lane-title">R 右脚</div><div class="notes" id="notesR"></div></div>
+    <div id="judge"></div>
+    <div id="feedback"></div>
+  </main>
+
+  <section id="stage">
+    <svg id="kid" viewBox="0 0 240 200" class="pose-flat" aria-label="卡通小人">
+      <rect x="40" y="150" width="160" height="14" rx="7" fill="#c9b79c"/>
+      <!-- 腿：以髋部为轴旋转 -->
+      <g id="legL" class="leg"><g class="legshape">
+        <rect x="76" y="118" width="26" height="62" rx="13" fill="#6c8cff"/>
+        <rect x="68" y="172" width="42" height="20" rx="10" fill="#2f55e0"/>
+        <text x="89" y="187" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">L</text>
+      </g></g>
+      <g id="legR" class="leg"><g class="legshape">
+        <rect x="138" y="118" width="26" height="62" rx="13" fill="#ffa24c"/>
+        <rect x="130" y="172" width="42" height="20" rx="10" fill="#e8741a"/>
+        <text x="151" y="187" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">R</text>
+      </g></g>
+      <!-- 身体 -->
+      <rect x="82" y="66" width="76" height="68" rx="26" fill="#ff7fa5"/>
+      <rect x="40" y="76" width="22" height="46" rx="11" fill="#ffd6b8" transform="rotate(12 51 76)"/>
+      <rect x="178" y="76" width="22" height="46" rx="11" fill="#ffd6b8" transform="rotate(-12 189 76)"/>
+      <circle cx="120" cy="42" r="30" fill="#ffd6b8"/>
+      <path d="M90 40 Q92 10 120 10 Q148 10 150 40 Q138 24 120 26 Q102 24 90 40Z" fill="#4a3426"/>
+      <circle cx="109" cy="46" r="3.5" fill="#333"/><circle cx="131" cy="46" r="3.5" fill="#333"/>
+      <path d="M112 56 Q120 63 128 56" stroke="#c0504d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div id="hint"></div>
+  </section>
+
+  <footer id="pads">
+    <button id="btnL" class="pad padL" type="button">L 左脚</button>
+    <button id="btnR" class="pad padR" type="button">R 右脚</button>
+  </footer>
+
+  <div id="overlay">
+    <div class="card" id="startCard">
+      <h2>小步舞曲跟练</h2>
+      <p>跟着三拍子「一二三」，<br>脚尖勾起来！</p>
+      <p class="small" id="pad-status" style="color:#1fa35a;font-weight:700;min-height:1.2em">按一下手柄的 L1 / R1，让浏览器认出手柄</p>
+      <p class="small">手柄：L1 = 左脚，R1 = 右脚　电脑：键盘 L、R　手机：点大按钮<br>音符落到黄线时按对应的脚；金色是双脚一起</p>
+      <button id="startPlay" class="big" type="button">开始游戏</button>
+      <button id="startDemo" class="big alt" type="button">演示模式</button>
+    </div>
+    <div class="card hidden" id="endCard">
+      <h2 id="endTitle">完成啦！</h2>
+      <p id="endStats"></p>
+      <button id="again" class="big" type="button">再玩一次</button>
+      <button id="againDemo" class="big alt" type="button">演示模式</button>
+    </div>
+  </div>
+</div>
+<script src="chart.fallback.js"></script>
+<script src="music.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

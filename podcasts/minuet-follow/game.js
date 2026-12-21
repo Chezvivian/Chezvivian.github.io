@@ -1,0 +1,172 @@
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FALL = 1.6, JUDGE_Y = 0.84, NOTE_H = 30;
+  var chart, notes = [], mode = "play", running = false;
+  var ctx, audioEl, t0perf, ctxStart, lead, hits, misses, curPose = "flat", poseUntil = 0;
+  var notesEl = { left: $("notesL"), right: $("notesR") };
+
+  function loadChart() {
+    return fetch("chart.json").then(function (r) { return r.json(); })
+      .catch(function () { return window.CHART_FALLBACK; }); // 本地 file:// 打开时 fetch 会失败
+  }
+  loadChart().then(function (c) { chart = c; $("progress").textContent = "0 / " + c.notes.length; });
+
+  function now() { // 游戏时间（秒），开始前为负的 lead-in
+    if (chart.audio.mode === "generated") return ctx.currentTime - ctxStart;
+    return (performance.now() - t0perf) / 1000 - lead;
+  }
+  function mmss(s) { s = Math.max(0, Math.min(chart.duration, Math.floor(s))); return "0" + Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+
+  function start(m) {
+    if (!chart) return;
+    mode = m; poseUntil = -1; hits = 0; misses = 0; lead = chart.leadin;
+    notesEl.left.innerHTML = notesEl.right.innerHTML = "";
+    notes = chart.notes.map(function (n) {
+      var o = { t: n.time, side: n.side, action: n.action, cue: n.cue, done: false, got: {}, els: [] };
+      (n.side === "both" ? ["left", "right"] : [n.side]).forEach(function (s) {
+        var e = document.createElement("div");
+        e.className = "note " + (n.side === "both" ? "B" : s === "left" ? "L" : "R");
+        e.textContent = n.side === "both" ? "双脚" : (s === "left" ? "L" : "R");
+        notesEl[s].appendChild(e); o.els.push(e);
+      });
+      return o;
+    });
+    $("overlay").classList.add("hidden");
+    setPose("flat"); $("hint").textContent = "";
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var a = chart.audio;
+    if (a.mode === "generated") {
+      ctx = new AC(); ctx.resume();
+      ctxStart = ctx.currentTime + 0.15 + lead;
+      window.scheduleMinuet(ctx, ctxStart + (a.offset || 0), chart.beat_sec);
+    } else {
+      t0perf = performance.now();
+      audioEl = new Audio(a.src);
+      setTimeout(function () { audioEl.currentTime = 0; audioEl.play(); }, (lead + (a.offset || 0)) * 1000);
+    }
+    if (a.mode === "generated") { /* 时钟用 ctx */ }
+    running = true; requestAnimationFrame(frame);
+  }
+
+  function setPose(p) {
+    curPose = p; $("kid").setAttribute("class", "pose-" + p);
+    $("hint").textContent = p === "left" ? "左脚勾起来！" : p === "right" ? "右脚勾起来！" : p === "both" ? "两只脚一起勾起！" : "";
+  }
+  function say(txt, cls) {
+    var f = $("feedback"), y = $("lanes").clientHeight * JUDGE_Y - 50;
+    f.style.top = y + "px"; f.textContent = txt; f.className = "show " + cls;
+    void f.offsetWidth; setTimeout(function () { f.className = cls; }, 30);
+  }
+  function resolve(n, ok) {
+    n.done = true;
+    if (ok) hits++; else misses++;
+    n.els.forEach(function (e) { e.classList.add(ok ? "hit" : "miss"); });
+    say(ok ? "好" : "再来", ok ? "good" : "bad");
+  }
+
+  function press(side) {
+    var lane = side === "left" ? $("laneL") : $("laneR");
+    lane.classList.add("flash"); setTimeout(function () { lane.classList.remove("flash"); }, 90);
+    (side === "left" ? $("btnL") : $("btnR")).classList.add("down");
+    setTimeout(function () { (side === "left" ? $("btnL") : $("btnR")).classList.remove("down"); }, 90);
+    if (!running || mode !== "play") return;
+    var t = now(), w = chart.hit_window, best = null;
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      if (n.done) continue;
+      if (n.t - t > w) break;
+      if (Math.abs(n.t - t) <= w) { best = n; break; }
+    }
+    if (!best) return;
+    if (best.side === "both") {
+      best.got[side] = t;
+      if (best.got.left !== undefined && best.got.right !== undefined) resolve(best, true);
+      else say("还差一只脚", "bad");
+    } else if (best.side === side) resolve(best, true);
+    else resolve(best, false);
+  }
+
+  function frame() {
+    if (!running) return;
+    var t = now(), H = $("lanes").clientHeight, jy = H * JUDGE_Y;
+    $("judge").style.top = (jy - 3) + "px";
+    var next = null, cueBeat = Math.floor(t / chart.beat_sec);
+    notes.forEach(function (n) {
+      var y = jy - NOTE_H / 2 - (n.t - t) / FALL * jy;
+      var vis = y > -NOTE_H && y < H;
+      n.els.forEach(function (e) {
+        if (!n.done || !e.classList.contains("hit")) e.style.transform = "translateY(" + y + "px)";
+        e.style.display = vis || n.done ? "" : "none";
+      });
+      if (!n.done) {
+        if (mode === "demo" && t >= n.t) resolve(n, true);
+        else if (t > n.t + chart.hit_window) resolve(n, false);
+      }
+      if (!next && n.t >= t - 0.3) next = n;
+      if (t >= n.t && t < n.t + 0.4 && !(poseUntil === n.t)) { poseUntil = n.t; setPose(n.side); }
+    });
+    if (curPose !== "flat" && t >= poseUntil + 0.4) setPose("flat");
+    if (next) $("action").textContent = next.action;
+    $("cues").children.length && Array.prototype.forEach.call($("cues").children, function (s, i) {
+      s.classList.toggle("on", t >= 0 && cueBeat % 3 === i && (t % chart.beat_sec) < chart.beat_sec * 0.6);
+    });
+    var passed = notes.filter(function (n) { return n.t <= t; }).length;
+    $("progress").textContent = passed + " / " + notes.length;
+    $("clock").textContent = mmss(t) + " / " + mmss(chart.duration);
+    $("barfill").style.width = Math.max(0, Math.min(1, t / chart.duration)) * 100 + "%";
+    if (t >= chart.duration + 0.3) return finish();
+    requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    running = false;
+    if (ctx) { ctx.close(); ctx = null; }
+    if (audioEl) { audioEl.pause(); audioEl = null; }
+    $("action").textContent = "完成啦！";
+    $("startCard").classList.add("hidden"); $("endCard").classList.remove("hidden");
+    $("overlay").classList.remove("hidden");
+    if (mode === "demo") { $("endTitle").textContent = "演示完成"; $("endStats").textContent = "一共 " + notes.length + " 个动作，已经全部跟练啦！"; }
+    else {
+      $("endTitle").textContent = hits >= misses * 2 ? "太棒了！" : "完成啦！";
+      $("endStats").innerHTML = "命中 <b style='color:#1fa35a'>" + hits + "</b>　错过 <b style='color:#e0443e'>" + misses + "</b>";
+    }
+  }
+
+  $("startPlay").onclick = $("again").onclick = function () { start("play"); };
+  $("startDemo").onclick = $("againDemo").onclick = function () { start("demo"); };
+  function bind(id, side) {
+    var b = $(id);
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); press(side); });
+  }
+  bind("btnL", "left"); bind("btnR", "right");
+  // 手柄（PS5 / 盖世小鸡等标准映射）：L1=按钮4 对应左脚，R1=按钮5 对应右脚；L2/R2(6,7)也可用
+  var padPrev = {};
+  function pollPads() {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var cur = { left: false, right: false };
+    for (var i = 0; i < pads.length; i++) {
+      var g = pads[i]; if (!g) continue;
+      var b = g.buttons;
+      if (b[4] && b[4].pressed || b[6] && b[6].pressed) cur.left = true;
+      if (b[5] && b[5].pressed || b[7] && b[7].pressed) cur.right = true;
+    }
+    ["left", "right"].forEach(function (s) {
+      if (cur[s] && !padPrev[s]) {
+        if (!running && !$("overlay").classList.contains("hidden")) start("play"); // 开始/结束界面按肩键即开始
+        else press(s);
+      }
+      padPrev[s] = cur[s];
+    });
+    requestAnimationFrame(pollPads);
+  }
+  window.addEventListener("gamepadconnected", function () { $("pad-status").textContent = "🎮 手柄已连接：按 L1 / R1 开始"; });
+  window.addEventListener("gamepaddisconnected", function () { $("pad-status").textContent = ""; });
+  requestAnimationFrame(pollPads);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat) return;
+    var k = e.key.toLowerCase();
+    if (k === "l") press("left"); else if (k === "r") press("right");
+  });
+})();
+
