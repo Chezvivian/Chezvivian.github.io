@@ -53,3 +53,12 @@ h1{font-size:18px;margin:0}
 #ctrl button{border:0;border-radius:12px;padding:6px 12px;font-size:14px;font-weight:800;font-family:inherit;background:#eef1f8;color:#4a63c9;cursor:pointer}
 #ctrl button:last-child{color:#e0443e}
 .lane{touch-action:none;cursor:pointer}
+#feedback.mid{color:#e0a000}
+#me{font-size:15px;font-weight:700;color:#4a63c9;margin:4px 0}
+#me button{border:0;background:#eef1f8;color:#4a63c9;border-radius:10px;padding:3px 8px;font-family:inherit;font-size:13px;cursor:pointer;margin-left:6px}
+#board{list-style:none;margin:6px 0 0;padding:0;text-align:left;font-size:16px}
+#board li{display:flex;justify-content:space-between;padding:5px 10px;border-radius:10px}
+#board li:nth-child(odd){background:#f6f8fd}
+#board li.me{background:#fff3c4;font-weight:800}
+#board li.empty{display:block;text-align:center;color:#9aa6c4}
+.card{max-height:94%;overflow:auto}

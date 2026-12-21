@@ -75,6 +75,8 @@
     f.style.top = y + "px"; f.textContent = txt; f.className = "show " + cls;
     void f.offsetWidth; setTimeout(function () { f.className = cls; }, 30);
   }
+  var BOTH_GAP = 0.7;
+  function partialT(n) { var a = n.got.left, b = n.got.right; if (a !== undefined && b === undefined) return a; if (b !== undefined && a === undefined) return b; return null; }
   function resolve(n, ok) {
     n.done = true;
     if (ok) hits++; else misses++;
@@ -89,6 +91,13 @@
     setTimeout(function () { (side === "left" ? $("btnL") : $("btnR")).classList.remove("down"); }, 90);
     if (!running || mode !== "play") return;
     var t = now(), w = chart.hit_window, best = null;
+    // 双脚音符：第一只脚按下后，另一只脚在 0.7 秒内补上都算命中
+    for (var k = 0; k < notes.length; k++) {
+      var p = notes[k];
+      if (!p.done && p.side === "both" && partialT(p) !== null && t - partialT(p) <= BOTH_GAP && p.got[side] === undefined) {
+        p.got[side] = t; resolve(p, true); return;
+      }
+    }
     for (var i = 0; i < notes.length; i++) {
       var n = notes[i];
       if (n.done) continue;
@@ -99,7 +108,7 @@
     if (best.side === "both") {
       best.got[side] = t;
       if (best.got.left !== undefined && best.got.right !== undefined) resolve(best, true);
-      else say("还差一只脚", "bad");
+      else say("再按另一只脚", "mid");
     } else if (best.side === side) resolve(best, true);
     else say("再来", "bad"); // 按错边不扣分，还可以在判定窗口内改按另一只脚
   }
@@ -118,7 +127,7 @@
       });
       if (!n.done) {
         if (mode === "demo" && t >= n.t) resolve(n, true);
-        else if (t > n.t + chart.hit_window) resolve(n, false);
+        else if (t > n.t + chart.hit_window && !(partialT(n) !== null && t - partialT(n) <= BOTH_GAP)) resolve(n, false);
       }
       if (!next && n.t >= t - 0.3) next = n;
       if (t >= n.t && t < n.t + 0.4 && !(poseUntil === n.t)) { poseUntil = n.t; setPose(n.side); }
@@ -147,11 +156,42 @@
     $("progress").textContent = "0 / " + chart.notes.length; $("hint").textContent = ""; setPose("flat");
     $("endCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); $("overlay").classList.remove("hidden");
   }
+  // ---- 排行榜：保存在本机浏览器（localStorage），名字随机生成，不收集任何个人信息 ----
+  var ADJ = ["圆圆的","软软的","胖胖的","闪闪的","甜甜的","笑眯眯的","蹦蹦跳的","暖暖的","毛茸茸的","小小的","亮晶晶的","乖乖的"];
+  var ANI = ["小熊猫","小兔子","小企鹅","小海豚","小刺猬","小柴犬","小松鼠","小鸭子","小考拉","小奶牛","小狐狸","小仓鼠"];
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function newName() { return ADJ[Math.floor(Math.random() * ADJ.length)] + ANI[Math.floor(Math.random() * ANI.length)]; }
+  function myName() { var n = store("minuet_name"); if (!n) { n = newName(); store("minuet_name", n); } return n; }
+  function loadBoard() { try { return JSON.parse(store("minuet_board") || "[]"); } catch (e) { return []; } }
+  function renderBoard(mine) {
+    var list = loadBoard(), ol = $("board"); ol.innerHTML = "";
+    if (!list.length) { ol.innerHTML = "<li class=\"empty\">还没有成绩</li>"; return; }
+    list.slice(0, 5).forEach(function (r, i) {
+      var li = document.createElement("li"); if (r.id === mine) li.className = "me";
+      li.innerHTML = "<span>" + (i + 1) + ". " + r.name + "</span><span>" + r.hits + " 分</span>"; ol.appendChild(li);
+    });
+  }
+  function showLeaderboard(record) {
+    var name = myName();
+    var list = loadBoard(), rec = null;
+    if (record) {
+      rec = { id: Date.now(), name: name, hits: hits, misses: misses };
+      list.push(rec);
+      list.sort(function (a, b) { return b.hits - a.hits || a.misses - b.misses || a.id - b.id; });
+      store("minuet_board", JSON.stringify(list.slice(0, 20)));
+    }
+    $("me").innerHTML = "你是：" + name + " <button type=\"button\" id=\"rename\">换个名字</button>";
+    $("rename").onclick = function () { store("minuet_name", newName()); showLeaderboard(false); };
+    renderBoard(rec && rec.id);
+    $("board").parentNode.querySelector("#me").style.display = "";
+  }
   function finish() {
     stopAll();
     $("action").textContent = "完成啦！";
     $("startCard").classList.add("hidden"); $("endCard").classList.remove("hidden");
     $("overlay").classList.remove("hidden");
+    showLeaderboard(mode === "play");
+    $("board").style.display = $("me").style.display = mode === "play" ? "" : "none";
     if (mode === "demo") { $("endTitle").textContent = "演示完成"; $("endStats").textContent = "一共 " + notes.length + " 个动作，已经全部跟练啦！"; }
     else {
       $("endTitle").textContent = hits >= misses * 2 ? "太棒了！" : "完成啦！";
