@@ -2,7 +2,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var FALL = 1.6, JUDGE_Y = 0.84, NOTE_H = 30;
   var chart, notes = [], mode = "play", running = false;
-  var playTimer, ctx, audioEl, t0perf, ctxStart, lead, hits, misses, curPose = "flat", poseUntil = 0;
+  var runId = 0, silentEl, playTimer, ctx, audioEl, t0perf, ctxStart, lead, hits, misses, curPose = "flat", poseUntil = 0;
   var notesEl = { left: $("notesL"), right: $("notesR") };
 
   function loadChart() {
@@ -35,17 +35,35 @@
     setPose("flat"); $("hint").textContent = "";
     var AC = window.AudioContext || window.webkitAudioContext;
     var a = chart.audio;
+    unlockAudio();
+    var id = ++runId;
     if (a.mode === "generated") {
-      ctx = new AC(); ctx.resume();
-      ctxStart = ctx.currentTime + 0.15 + lead;
-      window.scheduleMinuet(ctx, ctxStart + (a.offset || 0), chart.beat_sec);
-    } else {
-      t0perf = performance.now();
-      audioEl = new Audio(a.src);
-      playTimer = setTimeout(function () { audioEl.currentTime = 0; audioEl.play(); }, (lead + (a.offset || 0)) * 1000);
+      ctx = new AC();
+      var c = ctx;
+      // 手机浏览器的 AudioContext 起初是挂起状态，必须等 resume 成功后再排音乐、起时钟
+      c.resume().then(function () {
+        if (id !== runId) return;
+        ctxStart = c.currentTime + 0.15 + lead;
+        window.scheduleMinuet(c, ctxStart + (a.offset || 0), chart.beat_sec);
+        running = true; requestAnimationFrame(frame);
+      });
+      return;
     }
-    if (a.mode === "generated") { /* 时钟用 ctx */ }
+    t0perf = performance.now();
+    audioEl = new Audio(a.src);
+    audioEl.play().then(function () { audioEl.pause(); }).catch(function () {}); // 在点击手势内先解锁
+    playTimer = setTimeout(function () { audioEl.currentTime = 0; audioEl.play(); }, (lead + (a.offset || 0)) * 1000);
     running = true; requestAnimationFrame(frame);
+  }
+
+  // 手机：让网页声音走“媒体音量”通道，静音拨键/铃声模式下也能出声
+  function unlockAudio() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    if (!silentEl) {
+      silentEl = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=");
+      silentEl.loop = true;
+    }
+    silentEl.play().catch(function () {});
   }
 
   function setPose(p) {
@@ -119,7 +137,7 @@
   }
 
   function stopAll() {
-    running = false; clearTimeout(playTimer);
+    running = false; runId++; clearTimeout(playTimer);
     if (ctx) { ctx.close(); ctx = null; }
     if (audioEl) { audioEl.pause(); audioEl = null; }
   }
@@ -147,8 +165,13 @@
     var b = $(id);
     b.addEventListener("pointerdown", function (e) { e.preventDefault(); press(side); });
   }
-  $("btnQuit").onclick = quit;
-  $("btnRestart").onclick = function () { stopAll(); start(mode); };
+  act("btnQuit", function () {
+    stopAll();
+    try { if (window.top !== window) { window.top.location.href = "/podcasts/"; return; } } catch (e) {}
+    window.location.href = "../"; // 单独打开游戏页时：上一级就是 /podcasts/
+  });
+  function act(id, fn) { var b = $(id), last = 0; function h(e) { e.preventDefault(); var n = Date.now(); if (n - last < 400) return; last = n; fn(); } b.addEventListener("pointerup", h); b.addEventListener("click", h); }
+  act("btnRestart", function () { stopAll(); start(mode); });
   ["laneL", "laneR"].forEach(function (id) {
     $(id).addEventListener("pointerdown", function (e) { e.preventDefault(); press(id === "laneL" ? "left" : "right"); });
   });
