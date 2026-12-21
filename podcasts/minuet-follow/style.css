@@ -48,3 +48,8 @@ h1{font-size:18px;margin:0}
 .big{display:block;width:100%;margin:10px 0 0;padding:14px;font-size:22px;font-weight:800;font-family:inherit;border:0;border-radius:18px;background:#6c8cff;color:#fff;cursor:pointer}
 .big.alt{background:#fff;color:#4a63c9;border:2px solid #6c8cff}
 
+
+#ctrl{display:flex;gap:6px}
+#ctrl button{border:0;border-radius:12px;padding:6px 12px;font-size:14px;font-weight:800;font-family:inherit;background:#eef1f8;color:#4a63c9;cursor:pointer}
+#ctrl button:last-child{color:#e0443e}
+.lane{touch-action:none;cursor:pointer}

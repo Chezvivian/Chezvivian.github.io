@@ -2,7 +2,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var FALL = 1.6, JUDGE_Y = 0.84, NOTE_H = 30;
   var chart, notes = [], mode = "play", running = false;
-  var ctx, audioEl, t0perf, ctxStart, lead, hits, misses, curPose = "flat", poseUntil = 0;
+  var playTimer, ctx, audioEl, t0perf, ctxStart, lead, hits, misses, curPose = "flat", poseUntil = 0;
   var notesEl = { left: $("notesL"), right: $("notesR") };
 
   function loadChart() {
@@ -42,7 +42,7 @@
     } else {
       t0perf = performance.now();
       audioEl = new Audio(a.src);
-      setTimeout(function () { audioEl.currentTime = 0; audioEl.play(); }, (lead + (a.offset || 0)) * 1000);
+      playTimer = setTimeout(function () { audioEl.currentTime = 0; audioEl.play(); }, (lead + (a.offset || 0)) * 1000);
     }
     if (a.mode === "generated") { /* 时钟用 ctx */ }
     running = true; requestAnimationFrame(frame);
@@ -118,10 +118,19 @@
     requestAnimationFrame(frame);
   }
 
-  function finish() {
-    running = false;
+  function stopAll() {
+    running = false; clearTimeout(playTimer);
     if (ctx) { ctx.close(); ctx = null; }
     if (audioEl) { audioEl.pause(); audioEl = null; }
+  }
+  function quit() {
+    stopAll();
+    $("action").textContent = "准备好了吗？"; $("clock").textContent = "00:00 / 01:00"; $("barfill").style.width = "0";
+    $("progress").textContent = "0 / " + chart.notes.length; $("hint").textContent = ""; setPose("flat");
+    $("endCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); $("overlay").classList.remove("hidden");
+  }
+  function finish() {
+    stopAll();
     $("action").textContent = "完成啦！";
     $("startCard").classList.add("hidden"); $("endCard").classList.remove("hidden");
     $("overlay").classList.remove("hidden");
@@ -138,6 +147,11 @@
     var b = $(id);
     b.addEventListener("pointerdown", function (e) { e.preventDefault(); press(side); });
   }
+  $("btnQuit").onclick = quit;
+  $("btnRestart").onclick = function () { stopAll(); start(mode); };
+  ["laneL", "laneR"].forEach(function (id) {
+    $(id).addEventListener("pointerdown", function (e) { e.preventDefault(); press(id === "laneL" ? "left" : "right"); });
+  });
   bind("btnL", "left"); bind("btnR", "right");
   // 手柄（PS5 / 盖世小鸡等标准映射）：L1=按钮4 对应左脚，R1=按钮5 对应右脚；L2/R2(6,7)也可用
   var padPrev = {};
