@@ -13,7 +13,11 @@
   var audioCtx = null;
   var score = 0, jarCount = 0, gameTime = 0, spawnTimer = 0, readyFrames = 0, readyTimer = 0;
   var stars = [], particles = [], flyers = [], snow = [];
-  var rewarded = {}, topTier = -1, lastGift = -1, rewardTimer = null;
+  var rewarded = {}, topTier = -1, lastGift = -1;
+  var hung = [], floaters = [], stage = 0, muted = false, shake = 0;
+  var giftImgs = CFG.gifts.map(function (g) { var im = new Image(); im.src = g.img; return im; });
+  // 圣诞树上挂礼物的位置（树的 100×100 坐标系）
+  var SLOTS = [[47, 27], [57, 46], [36, 57], [64, 57], [43, 44], [54, 34], [30, 72], [70, 72], [50, 58], [26, 78], [74, 78], [40, 66], [60, 66]];
 
   var COLORS = { head: "#ffd23f", left: "#4de1ff", right: "#ff6bd6", pointer: "#7dff8a" };
   var parts = {
@@ -78,6 +82,87 @@
     var t = audioCtx.currentTime;
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, t + i * 0.1, 0.4, "triangle", 0.22); });
   }
+  function playOops() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    tone(220, t, 0.25, "sawtooth", 0.12); tone(150, t + 0.08, 0.3, "square", 0.08);
+  }
+  function playBig() {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, t + i * 0.05, 0.3, "triangle", 0.2); });
+  }
+
+  // ---------- 背景音乐：合成《铃儿响叮当》 ----------
+  var N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, C2: 65.41, F2: 87.31, G2: 98 };
+  var E = "E4", G = "G4", C = "C4", D = "D4", F = "F4";
+  // [音名, 拍数]
+  var TUNE = [
+    [E,1],[E,1],[E,2], [E,1],[E,1],[E,2], [E,1],[G,1],[C,1.5],[D,.5], [E,4],
+    [F,1],[F,1],[F,1.5],[F,.5], [F,1],[E,1],[E,1],[E,.5],[E,.5], [E,1],[D,1],[D,1],[E,1], [D,2],[G,2],
+    [E,1],[E,1],[E,2], [E,1],[E,1],[E,2], [E,1],[G,1],[C,1.5],[D,.5], [E,4],
+    [F,1],[F,1],[F,1.5],[F,.5], [F,1],[E,1],[E,1],[E,.5],[E,.5], [G,1],[G,1],[F,1],[D,1], [C,4]
+  ];
+  var BASS = ["C2","C2","C2","C2","F2","C2","G2","G2","C2","C2","C2","C2","F2","C2","G2","C2"]; // 每小节一个根音
+  var noiseBuf = null, musicGain = null, musicTimer = null, musicNext = 0, musicIdx = 0, musicBeat = 0;
+
+  function bell(freq, t0, dur) {
+    var o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle"; o2.type = "sine"; o.frequency.value = freq * 2; o2.frequency.value = freq * 4;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); o2.connect(g); g.connect(musicGain);
+    o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
+  }
+  function bass(freq, t0, dur) {
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle"; o.frequency.value = freq * 2;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.45, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(musicGain); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function jingle(t0) { // 一小串"叮铃铃"
+    if (!noiseBuf) {
+      noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.2, audioCtx.sampleRate);
+      var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    s.buffer = noiseBuf; f.type = "bandpass"; f.frequency.value = 7000; f.Q.value = 3;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+    s.connect(f); f.connect(g); g.connect(musicGain); s.start(t0); s.stop(t0 + 0.15);
+  }
+  function musicTick() {
+    if (!audioCtx || !musicGain) return;
+    var spb = 60 / CFG.music.bpm;
+    while (musicNext < audioCtx.currentTime + 0.35) {
+      var n = TUNE[musicIdx], bar = Math.floor(musicBeat / 4) % BASS.length;
+      bell(N[n[0]], musicNext, Math.min(1.2, n[1] * spb * 1.1));
+      // 伴奏和铃铛：按拍数推进
+      var b0 = musicBeat, b1 = musicBeat + n[1];
+      for (var b = Math.ceil(b0); b < b1; b++) {
+        var tb = musicNext + (b - b0) * spb;
+        if (b % 2 === 0) bass(N[BASS[Math.floor(b / 4) % BASS.length]], tb, spb * 1.6);
+        jingle(tb); jingle(tb + spb / 2);
+      }
+      musicNext += n[1] * spb; musicBeat += n[1];
+      musicIdx = (musicIdx + 1) % TUNE.length;
+      if (musicIdx === 0) musicBeat = 0;
+    }
+  }
+  function startMusic() {
+    if (!CFG.music.enabled || !audioCtx || musicTimer) return;
+    musicGain = audioCtx.createGain();
+    musicGain.gain.value = muted ? 0 : CFG.music.volume * 0.35;
+    musicGain.connect(audioCtx.destination);
+    musicIdx = 0; musicBeat = 0; musicNext = audioCtx.currentTime + 0.1;
+    musicTimer = setInterval(musicTick, 100);
+  }
+  function stopMusic() {
+    clearInterval(musicTimer); musicTimer = null;
+    if (musicGain) { try { musicGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2); } catch (e) {} musicGain = null; }
+  }
   function playReady() {
     if (!audioCtx) return;
     var t = audioCtx.currentTime;
@@ -85,11 +170,11 @@
   }
 
   // ---------- UI ----------
-  var panels = ["startPanel", "msgPanel", "giftPanel", "endPanel"];
+  var panels = ["startPanel", "msgPanel", "endPanel"];
   function showPanel(id) { panels.forEach(function (p) { $(p).hidden = p !== id; }); }
   function banner(text) { var b = $("banner"); if (text) { b.textContent = text; b.hidden = false; } else b.hidden = true; }
   function showMsg(title, text) {
-    state = "start";
+    state = "start"; stopMusic();
     $("msgTitle").textContent = title; $("msgText").textContent = text;
     $("retryBtn").hidden = mode === "pointer";
     banner(""); $("hud").hidden = true;
@@ -102,7 +187,10 @@
     stream = null; video.classList.remove("on");
   }
 
+  var camSession = 0;
   async function startCamera() {
+    var my = ++camSession;
+    var cancelled = function () { return my !== camSession; };
     mode = "camera"; state = "loading";
     showPanel(null); banner("正在打开摄像头…");
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -111,13 +199,16 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
     } catch (e) {
+      if (cancelled()) return;
       var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
       var none = e && (e.name === "NotFoundError" || e.name === "OverconstrainedError");
       return showMsg(denied ? "没有拿到摄像头权限" : none ? "没有找到摄像头" : "摄像头打不开",
         (denied ? "请在浏览器地址栏允许使用摄像头后重试；如果是嵌在播客页里，可以点页面上的「在新窗口打开游戏」。" : none ? "请连接摄像头后重试。" : "可能被其他程序占用了。") + "也可以先用鼠标或手指玩。");
     }
+    if (cancelled()) { stopCamera(); return; }
     video.srcObject = stream;
     try { await video.play(); } catch (e) { /* 忽略 */ }
+    if (cancelled()) { stopCamera(); return; }
     video.classList.add("on");
 
     banner("正在加载识别模型…");
@@ -125,10 +216,11 @@
       if (!landmarker) landmarker = await loadModel();
     } catch (e) {
       console.error(e);
+      if (cancelled()) return;
       stopCamera();
       return showMsg("识别模型没加载出来", "可能是网络问题。你可以先用鼠标或手指玩，或者稍后再试。");
     }
-    if (state !== "loading") return;
+    if (cancelled()) { stopCamera(); return; }
     state = "waiting"; readyFrames = 0;
     resetParts();
     banner("请站到摄像头前，让头和两只手都出现在画面里");
@@ -203,24 +295,33 @@
 
   // ---------- 流程 ----------
   function begin() {
-    score = 0; jarCount = 0; gameTime = 0; spawnTimer = 0.5;
-    stars = []; particles = []; flyers = []; rewarded = {}; topTier = -1;
-    $("scoreNum").textContent = "0";
+    score = 0; jarCount = 0; gameTime = 0; spawnTimer = 0.5; stage = 0;
+    stars = []; particles = []; flyers = []; hung = []; floaters = []; rewarded = {}; topTier = -1;
+    $("scoreNum").textContent = "0"; $("giftNum").textContent = "0";
     $("hud").hidden = false; banner(""); showPanel(null);
     updateTimeText();
     state = "playing";
+    toast("第 1 档：" + CFG.speedStages[0].name);
+    stopMusic(); startMusic();
   }
+  // 不挡操作的小提示，自己淡出
+  function toast(text) {
+    var t = $("toast");
+    t.textContent = text; t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  }
+  function stageLen() { return CFG.durationSeconds > 0 ? CFG.durationSeconds / CFG.speedStages.length : 20; }
   function updateTimeText() {
     var d = CFG.durationSeconds;
     $("timeLeft").textContent = d > 0 ? "⏱ " + Math.max(0, Math.ceil(d - gameTime)) : "";
   }
   function endGame() {
     state = "end";
+    stopMusic();
     $("hud").hidden = true; banner("");
     $("finalScore").textContent = score;
     $("finalTier").textContent = topTier >= 0
-      ? "🎁 达到了第 " + (topTier + 1) + " 档奖励：" + CFG.rewardTiers[topTier].title + "！"
-      : "再接 " + (CFG.rewardTiers[0].score - score) + " 颗就能拿到第一份礼物，加油！";
+      ? "🎁 圣诞树上挂了 " + hung.length + " 个礼物（最高第 " + (topTier + 1) + " 档：" + CFG.rewardTiers[topTier].title + "）"
+      : "再得 " + Math.max(1, CFG.rewardTiers[0].score - score) + " 分就能拿到第一份礼物，加油！";
     showPanel("endPanel");
   }
 
@@ -229,48 +330,56 @@
     for (var i = 0; i < tiers.length; i++) {
       if (score >= tiers[i].score && !rewarded[i]) {
         rewarded[i] = true; topTier = Math.max(topTier, i);
-        showGift(i); return;
+        hangGift(); return;
       }
     }
   }
-  function showGift() {
+  // 礼物不打断游戏：从上方飞到圣诞树上挂起来，提示文字自己淡出
+  function hangGift() {
     var g = CFG.gifts, n;
     if (g.length > 1) { do { n = Math.floor(Math.random() * g.length); } while (n === lastGift); } else n = 0;
     lastGift = n;
-    var box = $("giftBox"); box.textContent = "";
-    var im = new Image(); im.alt = g[n].name; im.src = g[n].img; box.appendChild(im);
-    $("giftName").textContent = g[n].name;
-    state = "reward"; showPanel("giftPanel"); playReward();
-    burst(W / 2, H / 2, "#ffd23f", 40, 1.6);
-    clearTimeout(rewardTimer);
-    rewardTimer = setTimeout(closeGift, CFG.rewardAutoCloseSeconds * 1000);
-  }
-  function closeGift() {
-    if (state !== "reward") return;
-    clearTimeout(rewardTimer);
-    showPanel(null);
-    state = "playing";
-    checkReward(); // 若一次跨过多档
+    var slot = SLOTS[hung.length % SLOTS.length], extra = Math.floor(hung.length / SLOTS.length);
+    hung.push({ img: giftImgs[n], name: g[n].name, sx: slot[0] + extra * 3, sy: slot[1] + extra * 3, t: 0, ph: Math.random() * 6 });
+    $("giftNum").textContent = hung.length;
+    toast("🎁 获得「" + g[n].name + "」，挂上圣诞树啦！");
+    playReward();
   }
 
   // ---------- 游戏逻辑 ----------
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function progress() { return Math.min(1, gameTime / (CFG.durationSeconds > 0 ? CFG.durationSeconds : 60)); }
-
   function spawnStar() {
-    var size = CFG.stars.sizeRatio * U * (0.9 + Math.random() * 0.3);
+    var st = CFG.speedStages[stage], r = Math.random(), kind = "star";
+    if (r < st.snowChance) kind = "snow"; else if (r < st.snowChance + CFG.stars.bigChance) kind = "big";
+    var base = (kind === "snow" ? CFG.snowflake.sizeRatio : CFG.stars.sizeRatio) * U * (0.9 + Math.random() * 0.3);
+    var size = kind === "big" ? base * CFG.stars.bigScale : base;
     stars.push({
-      x: size + Math.random() * (W - size * 2), y: -size,
-      size: size, vy: lerp(CFG.stars.speedStart, CFG.stars.speedEnd, progress()) * H * (0.9 + Math.random() * 0.2),
-      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 2, caught: false
+      kind: kind, value: kind === "big" ? CFG.stars.bigValue : 1,
+      x: size + Math.random() * (W - size * 2), y: -size, size: size,
+      vy: st.speed * H * (0.9 + Math.random() * 0.2) * (kind === "big" ? CFG.stars.bigSpeedFactor : 1),
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * (kind === "snow" ? 1.2 : 2)
     });
   }
 
+  function floatText(x, y, text, color) { floaters.push({ x: x, y: y, text: text, color: color, t: 0 }); }
+
+  function hitSnow(s, p) {
+    p.flash = 0.6;
+    var lose = Math.min(score, CFG.snowflake.penalty);
+    score -= lose; jarCount = Math.max(0, jarCount - lose);
+    $("scoreNum").textContent = score;
+    burst(s.x, s.y, "#9fd8ff", 22, 1.2);
+    floatText(s.x, s.y, "-" + lose + " 哎呀！", "#ff7b7b");
+    shake = 0.3; playOops();
+  }
+
   function catchStar(s, p) {
-    s.caught = true; s.t = 0; s.fx = s.x; s.fy = s.y; s.color = p.color;
+    s.t = 0; s.fx = s.x; s.fy = s.y; s.color = p.color;
     p.flash = 1;
-    score++; $("scoreNum").textContent = score;
-    burst(s.x, s.y, p.color, 18, 1);
+    score += s.value; $("scoreNum").textContent = score;
+    var big = s.kind === "big";
+    burst(s.x, s.y, p.color, big ? 40 : 18, big ? 1.5 : 1);
+    if (big) { burst(s.x, s.y, "#ffd23f", 20, 1.3); floatText(s.x, s.y, "+" + s.value + " 大金星！", "#ffd23f"); playBig(); }
     playCatch();
     flyers.push(s);
   }
@@ -298,15 +407,22 @@
       var f = flyers[i]; f.t += dt / 0.6;
       var e = f.t * f.t * (3 - 2 * f.t);
       f.x = lerp(f.fx, tx, e); f.y = lerp(f.fy, ty, e) - Math.sin(Math.min(1, f.t) * Math.PI) * U * 0.12;
-      if (f.t >= 1) { flyers.splice(i, 1); jarCount++; burst(tx, ty, "#fff6b0", 6, 0.5); }
+      if (f.t >= 1) { flyers.splice(i, 1); jarCount += f.value; burst(tx, ty, "#fff6b0", 6, 0.5); }
     }
+    // 飘字、挂在树上的礼物、屏幕抖动
+    for (i = floaters.length - 1; i >= 0; i--) { floaters[i].t += dt; if (floaters[i].t > 1) floaters.splice(i, 1); }
+    hung.forEach(function (h) { if (h.t < 1) { h.t = Math.min(1, h.t + dt / 1.1); if (h.t >= 1) { var q = treePt(h.sx, h.sy); burst(q.x, q.y, "#ffd23f", 20, 0.8); } } });
+    shake = Math.max(0, shake - dt);
     if (state !== "playing") return;
 
     gameTime += dt; updateTimeText();
     if (CFG.durationSeconds > 0 && gameTime >= CFG.durationSeconds) { endGame(); return; }
 
+    var ns = Math.min(CFG.speedStages.length - 1, Math.floor(gameTime / stageLen()));
+    if (ns !== stage) { stage = ns; toast("⚡ 第 " + (stage + 1) + " 档：" + CFG.speedStages[stage].name); }
+
     spawnTimer -= dt;
-    if (spawnTimer <= 0) { spawnStar(); spawnTimer = lerp(CFG.stars.intervalStart, CFG.stars.intervalEnd, progress()); }
+    if (spawnTimer <= 0) { spawnStar(); spawnTimer = CFG.speedStages[stage].interval; }
 
     var act = activeParts();
     for (i = stars.length - 1; i >= 0; i--) {
@@ -316,8 +432,9 @@
       for (var j = 0; j < act.length; j++) {
         var p = act[j];
         if (partAlpha(p) < 0.3) continue;
-        var dx = s.x - p.x, dy = s.y - p.y, r = ringR(p) * CFG.ring.hitScale + s.size * 0.5;
-        if (dx * dx + dy * dy < r * r) { stars.splice(i, 1); catchStar(s, p); break; }
+        var isSnow = s.kind === "snow";
+        var dx = s.x - p.x, dy = s.y - p.y, r = ringR(p) * CFG.ring.hitScale * (isSnow ? 0.85 : 1) + s.size * (isSnow ? 0.35 : 0.5);
+        if (dx * dx + dy * dy < r * r) { stars.splice(i, 1); if (isSnow) hitSnow(s, p); else catchStar(s, p); break; }
       }
     }
     checkReward();
@@ -397,31 +514,101 @@
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    // 雪
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 10 * shake * 3, (Math.random() - 0.5) * 10 * shake * 3);
+    // 背景雪（装饰，碰了没事，比较小）
     ctx.fillStyle = "rgba(255,255,255,.8)";
     snow.forEach(function (s) { ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); ctx.fill(); });
+    drawHung();
     drawJar();
-    stars.forEach(function (s) { drawStar(s.x, s.y, s.size * 0.5, s.rot, 1, 0.5); });
+    stars.forEach(function (s) {
+      if (s.kind === "snow") drawSnowflake(s.x, s.y, s.size * 0.5, s.rot);
+      else if (s.kind === "big") drawBigStar(s.x, s.y, s.size * 0.5, s.rot);
+      else drawStar(s.x, s.y, s.size * 0.5, s.rot, 1, 0.5);
+    });
     flyers.forEach(function (f) {
       var sc = 1 + Math.sin(Math.min(1, f.t) * Math.PI) * 0.5;
       drawStar(f.x, f.y, f.size * 0.5, f.rot + f.t * 6, sc * (1 - f.t * 0.5), 0.9);
     });
+    floaters.forEach(function (f) {
+      ctx.globalAlpha = 1 - f.t; ctx.font = "800 " + Math.max(16, U * 0.045) + "px sans-serif"; ctx.textAlign = "center";
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, f.x, f.y - f.t * U * 0.1);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - f.t * U * 0.1);
+    });
+    ctx.globalAlpha = 1;
     particles.forEach(function (q) {
       ctx.globalAlpha = 1 - q.life / q.max; ctx.fillStyle = q.color;
       ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill();
     });
     ctx.globalAlpha = 1;
-    if (state === "playing" || state === "waiting" || state === "ready" || state === "reward" || state === "end") {
-      if (mode === "pointer" && (state === "start")) return;
+    if (state === "playing" || state === "waiting" || state === "ready" || state === "end") {
       activeParts().forEach(drawPart);
     }
+    ctx.restore();
+  }
+
+  // 树的 100×100 坐标 -> 屏幕坐标（与 SVG 的 xMidYMax meet 一致）
+  function treePt(x, y) { var s = U / 100; return { x: (W - 100 * s) / 2 + x * s, y: H - 100 * s + y * s }; }
+
+  function drawHung() {
+    var s = U / 100, size = 10 * s, tm = now();
+    hung.forEach(function (h) {
+      var end = treePt(h.sx, h.sy), x, y, sc = 1, rot = 0;
+      if (h.t < 1) {
+        var e = h.t * h.t * (3 - 2 * h.t), st = { x: W / 2, y: H * 0.22 };
+        x = lerp(st.x, end.x, e); y = lerp(st.y, end.y, e) - Math.sin(h.t * Math.PI) * U * 0.1; sc = lerp(3, 1, e); rot = (1 - e) * 0.6;
+      } else { x = end.x; y = end.y; rot = Math.sin(tm * 1.5 + h.ph) * 0.08; }
+      var a = Math.min(1, h.t * 4);
+      ctx.save(); ctx.globalAlpha = a;
+      if (h.t >= 1) { // 挂绳
+        ctx.strokeStyle = "#ffe9a8"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y - size * 0.9); ctx.lineTo(x, y - size * 0.5); ctx.stroke();
+      }
+      ctx.translate(x, y - size * 0.1); ctx.rotate(rot); ctx.scale(sc, sc);
+      var g = ctx.createRadialGradient(0, 0, size * 0.2, 0, 0, size * 0.9);
+      g.addColorStop(0, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, size * 0.9, 0, 6.283); ctx.fill();
+      if (h.img.complete && h.img.naturalWidth) ctx.drawImage(h.img, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    });
+  }
+
+  function drawBigStar(x, y, r, rot) {
+    var tm = now();
+    var g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 3);
+    g.addColorStop(0, "rgba(255,190,60,.85)"); g.addColorStop(1, "rgba(255,150,40,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.283); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tm * 1.5);
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = Math.max(2, r * 0.08); ctx.lineCap = "round";
+    for (var i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(r * 1.3, 0); ctx.lineTo(r * 1.9 + Math.sin(tm * 6 + i) * r * 0.15, 0); ctx.stroke(); }
+    ctx.restore();
+    starPath(x, y, r, rot);
+    var fg = ctx.createLinearGradient(x, y - r, x, y + r); fg.addColorStop(0, "#fff7a8"); fg.addColorStop(1, "#ffb300");
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.lineWidth = Math.max(2, r * 0.14); ctx.strokeStyle = "#ff7a00"; ctx.lineJoin = "round"; ctx.stroke();
+  }
+
+  function drawSnowflake(x, y, r, rot) {
+    var g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 1.8);
+    g.addColorStop(0, "rgba(140,210,255,.55)"); g.addColorStop(1, "rgba(140,210,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.8, 0, 6.283); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineCap = "round";
+    [["rgba(20,60,110,.8)", r * 0.28], ["#e6f6ff", r * 0.16]].forEach(function (st) { // 深色描边 + 浅色冰晶，背景亮暗都看得见
+      ctx.strokeStyle = st[0]; ctx.lineWidth = st[1];
+      for (var i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r, 0);
+        ctx.moveTo(r * 0.55, 0); ctx.lineTo(r * 0.8, r * 0.28); ctx.moveTo(r * 0.55, 0); ctx.lineTo(r * 0.8, -r * 0.28);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
   }
 
   // ---------- 主循环 ----------
   var lastT = now();
   function frame() {
     var t = now(), dt = Math.min(0.05, t - lastT); lastT = t;
-    if (mode === "camera" && landmarker && (state === "waiting" || state === "ready" || state === "playing" || state === "reward")) {
+    if (mode === "camera" && landmarker && (state === "waiting" || state === "ready" || state === "playing")) {
       detect();
     }
     updateParts(dt);
@@ -446,6 +633,7 @@
 
   function startPointerMode() {
     unlockAudio();
+    camSession++; // 作废还在加载中的摄像头流程
     stopCamera();
     mode = "pointer"; resetParts();
     showPanel(null);
@@ -462,7 +650,10 @@
     else begin();
   });
   $("endBtn").addEventListener("click", endGame);
-  $("giftPanel").addEventListener("click", closeGift);
+  $("muteBtn").addEventListener("click", function () {
+    muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";
+    if (musicGain) musicGain.gain.value = muted ? 0 : CFG.music.volume * 0.35;
+  });
 
   // 摄像头模式下也给一个"用鼠标玩"的入口（等待识别时）
   var skip = document.createElement("button");

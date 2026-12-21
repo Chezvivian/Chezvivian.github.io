@@ -36,15 +36,15 @@
 
   <!-- 游戏中的顶部信息 -->
   <div id="hud" hidden>
-    <div id="score">⭐ <span id="scoreNum">0</span></div>
-    <div id="hudRight"><span id="timeLeft"></span><button id="endBtn" type="button">结束</button></div>
+    <div id="score">⭐ <span id="scoreNum">0</span> <span class="gifts">🎁 <span id="giftNum">0</span></span></div>
+    <div id="hudRight"><span id="timeLeft"></span><button id="muteBtn" type="button" aria-label="音乐开关">🔊</button><button id="endBtn" type="button">结束</button></div>
   </div>
   <div id="banner" hidden></div>
 
   <!-- 开始页 -->
   <section class="panel" id="startPanel">
     <h1>🎄 圣诞接星星</h1>
-    <p>站在摄像头前，用<b>头</b>和<b>两只手</b>去接天上掉下来的星星，装满玻璃罐！</p>
+    <p>站在摄像头前，用<b>头</b>和<b>两只手</b>去接天上掉下来的星星，装满玻璃罐！<b>大金星</b>算 3 分，<b>要躲开雪花</b>，碰到会扣分。得分越多，圣诞树上挂的礼物越多！</p>
     <button class="big" id="startBtn" type="button">开始</button>
     <p class="small">画面只在你的电脑里处理，不会上传。</p>
   </section>
@@ -57,13 +57,8 @@
     <button class="ghost" id="retryBtn" type="button">再试一次摄像头</button>
   </section>
 
-  <!-- 礼物（图片由 game.js 按配置放进来） -->
-  <section class="panel gift" id="giftPanel" hidden>
-    <h2>🎁 恭喜！获得礼物</h2>
-    <div id="giftBox"></div>
-    <p id="giftName"></p>
-    <p class="small">点一下继续</p>
-  </section>
+  <!-- 不挡操作的提示，自己淡出 -->
+  <div id="toast"></div>
 
   <!-- 结果 -->
   <section class="panel" id="endPanel" hidden>

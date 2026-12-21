@@ -17,11 +17,13 @@
 
 所有设置都在 `config.js`：
 
-- 一局时长：`durationSeconds`（`0` = 不限时，点右上角「结束」）
-- 星星大小、速度、间隔：`stars`
+- 一局时长：`durationSeconds`（默认 45；`0` = 不限时，点右上角「结束」）
+- 三档速度：`speedStages`，整局时间平均分成三段，每档有下落速度、出星星间隔、雪花概率
+- 大金星：`stars.bigChance / bigScale / bigValue`；雪花扣分：`snowflake.penalty`
 - 光圈大小与判定范围：`ring`
-- 奖励档位：`rewardTiers`，如 `{ score: 10, title: "小星星" }`，增删改都行
+- 奖励档位：`rewardTiers`，如 `{ score: 8, title: "小星星" }`，增删改都行。达到档位时，随机一个礼物自动挂到圣诞树上，不会暂停或要求点击
 - 礼物列表：`gifts`
+- 背景音乐：`music`（开关、音量、速度）。音乐由浏览器合成的《铃儿响叮当》，不需要音频文件；游戏中右上角可静音
 
 ## 换背景和礼物图
 

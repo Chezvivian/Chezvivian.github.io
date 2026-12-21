@@ -26,6 +26,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: "PingFang S
 button.big { display: block; margin: 14px auto 4px; font-size: 26px; font-weight: 800; padding: .5em 1.6em; border: 0; border-radius: 99px; color: #fff; background: linear-gradient(#ff6b5a, #d63a2f); box-shadow: 0 5px 0 #a02a22; cursor: pointer; }
 button.big:active { transform: translateY(3px); box-shadow: 0 2px 0 #a02a22; }
 button.ghost { display: block; margin: 10px auto 0; font-size: 16px; padding: .4em 1.2em; border: 2px solid #c0392b; border-radius: 99px; background: #fff; color: #c0392b; cursor: pointer; }
-.gift img { width: min(55vmin, 240px); height: auto; animation: pop .6s ease-out; }
-.gift p#giftName { font-size: 28px; font-weight: 800; color: #27ae60; }
-@keyframes pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.15) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+#score .gifts { margin-left: .6em; }
+#muteBtn { pointer-events: auto; font-size: .55em; padding: .2em .5em; border: 0; border-radius: 99px; background: rgba(255,255,255,.85); cursor: pointer; text-shadow: none; }
+/* 不挡操作的提示：出现后自己淡出，不接收点击 */
+#toast { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); max-width: 92%; text-align: center; font-weight: 800; font-size: clamp(20px, 5vmin, 38px); color: #fff; background: rgba(192,57,43,.8); padding: .3em .9em; border-radius: 99px; text-shadow: 0 2px 4px rgba(0,0,0,.4); pointer-events: none; opacity: 0; }
+#toast.show { animation: toastFade 2.6s ease-out forwards; }
+@keyframes toastFade { 0% { opacity: 0; transform: translateX(-50%) scale(.7); } 10% { opacity: 1; transform: translateX(-50%) scale(1.08); } 18% { transform: translateX(-50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
