@@ -25,7 +25,7 @@ window.GAME_CONFIG = {
     sizeRatio: 0.075
   },
 
-  // 判定：头/手光圈半径 × hitScale + 星星半径，碰到就算接到（比光圈稍大）
+  // 判定：手部光圈半径 × hitScale + 星星半径，碰到就算接到（比光圈稍大）
   ring: {
     radiusRatio: 0.075,
     hitScale: 1.4

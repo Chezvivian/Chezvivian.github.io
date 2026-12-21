@@ -19,14 +19,13 @@
   // 圣诞树上挂礼物的位置（树的 100×100 坐标系）
   var SLOTS = [[47, 27], [57, 46], [36, 57], [64, 57], [43, 44], [54, 34], [30, 72], [70, 72], [50, 58], [26, 78], [74, 78], [40, 66], [60, 66]];
 
-  var COLORS = { head: "#ffd23f", left: "#4de1ff", right: "#ff6bd6", pointer: "#7dff8a" };
+  var COLORS = { left: "#4de1ff", right: "#ff6bd6", pointer: "#7dff8a" };
   var parts = {
-    head:  { label: "头",   color: COLORS.head,  x: 0, y: 0, seen: -99, flash: 0, has: false, idx: 0 },
     left:  { label: "左手", color: COLORS.left,  x: 0, y: 0, seen: -99, flash: 0, has: false, idx: 15 },
     right: { label: "右手", color: COLORS.right, x: 0, y: 0, seen: -99, flash: 0, has: false, idx: 16 }
   };
   var pointerPart = { label: "光点", color: COLORS.pointer, x: 0, y: 0, seen: 0, flash: 0, has: true };
-  var visibleBits = { head: false, left: false, right: false };
+  var visibleBits = { left: false, right: false };
 
   function now() { return performance.now() / 1000; }
 
@@ -40,7 +39,7 @@
     if (ow && oh) {
       var sx = W / ow, sy = H / oh;
       stars.forEach(function (s) { s.x *= sx; s.y *= sy; });
-      [parts.head, parts.left, parts.right, pointerPart].forEach(function (p) { p.x *= sx; p.y *= sy; });
+      [parts.left, parts.right, pointerPart].forEach(function (p) { p.x *= sx; p.y *= sy; });
     } else {
       pointerPart.x = W / 2; pointerPart.y = H * 0.55;
     }
@@ -223,7 +222,7 @@
     if (cancelled()) { stopCamera(); return; }
     state = "waiting"; readyFrames = 0;
     resetParts();
-    banner("请站到摄像头前，让头和两只手都出现在画面里");
+    banner("请站到摄像头前，让两只手都出现在画面里");
   }
 
   async function loadModel() {
@@ -238,7 +237,7 @@
   }
 
   function resetParts() {
-    [parts.head, parts.left, parts.right].forEach(function (p) { p.has = false; p.seen = -99; });
+    [parts.left, parts.right].forEach(function (p) { p.has = false; p.seen = -99; });
   }
 
   // 视频(object-fit: cover，左右镜像) 的归一化坐标 -> 屏幕坐标
@@ -255,16 +254,15 @@
     try { res = landmarker.detectForVideo(video, performance.now()); } catch (e) { return; }
     var lm = res && res.landmarks && res.landmarks[0];
     var t = now();
-    visibleBits.head = visibleBits.left = visibleBits.right = false;
+    visibleBits.left = visibleBits.right = false;
     if (!lm) return;
-    ["head", "left", "right"].forEach(function (k) {
+    ["left", "right"].forEach(function (k) {
       var p = parts[k], pt = lm[p.idx];
       if (!pt || (pt.visibility !== undefined && pt.visibility < 0.4)) return;
       var tx = pt.x, ty = pt.y;
-      if (k !== "head") { // 手：取手腕和食指的中间，更接近手掌
-        var f = lm[k === "left" ? 19 : 20];
-        if (f && (f.visibility === undefined || f.visibility > 0.4)) { tx = (pt.x + f.x) / 2; ty = (pt.y + f.y) / 2; }
-      }
+      // 手：取手腕和食指的中间，更接近手掌
+      var f = lm[k === "left" ? 19 : 20];
+      if (f && (f.visibility === undefined || f.visibility > 0.4)) { tx = (pt.x + f.x) / 2; ty = (pt.y + f.y) / 2; }
       var m = mapPoint(tx, ty);
       p.tx = m.x; p.ty = m.y; p.seen = t;
       if (!p.has) { p.x = m.x; p.y = m.y; p.has = true; }
@@ -274,7 +272,7 @@
 
   function updateParts(dt) {
     var k = 1 - Math.exp(-dt * 28);
-    [parts.head, parts.left, parts.right].forEach(function (p) {
+    [parts.left, parts.right].forEach(function (p) {
       if (p.has && p.tx !== undefined) { p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; }
       p.flash = Math.max(0, p.flash - dt * 3);
     });
@@ -289,9 +287,9 @@
   }
   function activeParts() {
     if (mode === "pointer") return [pointerPart];
-    return [parts.head, parts.left, parts.right];
+    return [parts.left, parts.right];
   }
-  function ringR(p) { return CFG.ring.radiusRatio * U * (p === parts.head ? 1.2 : 1); }
+  function ringR() { return CFG.ring.radiusRatio * U; }
 
   // ---------- 流程 ----------
   function begin() {
@@ -613,7 +611,7 @@
     }
     updateParts(dt);
     if (state === "waiting") {
-      if (visibleBits.head && visibleBits.left && visibleBits.right) readyFrames++; else readyFrames = Math.max(0, readyFrames - 2);
+      if (visibleBits.left && visibleBits.right) readyFrames++; else readyFrames = Math.max(0, readyFrames - 2);
       if (readyFrames > 8) { state = "ready"; readyTimer = 1.4; banner("准备好了，开始接星星！"); playReady(); }
     } else if (state === "ready") {
       readyTimer -= dt; if (readyTimer <= 0) begin();
@@ -646,7 +644,7 @@
   $("altBtn").addEventListener("click", startPointerMode);
   $("againBtn").addEventListener("click", function () {
     unlockAudio();
-    if (mode === "camera") { state = "waiting"; readyFrames = 0; showPanel(null); banner("请让头和两只手都出现在画面里"); }
+    if (mode === "camera") { state = "waiting"; readyFrames = 0; showPanel(null); banner("请让两只手都出现在画面里"); }
     else begin();
   });
   $("endBtn").addEventListener("click", endGame);
