@@ -106,6 +106,7 @@ author_profile: true
 <div class="podcast-section">
   <div class="podcast-welcome">秋季继续学习新的课堂交互工具，满足学生们听力、口语练习的需求。</div>
   <ul class="podcast-list">
+      <li class="podcast-item"><a href="/podcasts/2026-12-21-christmas-stars">圣诞接星星</a></li>
       <li class="podcast-item"><a href="/podcasts/2026-12-21-minuet-follow">小步舞曲跟练</a></li>
       <li class="podcast-item"><a href="/podcasts/2026-10-26-kahoot">Kahoot 游戏设计</a></li>
   </ul>
