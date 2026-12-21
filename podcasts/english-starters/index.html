@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英语启蒙闯关</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <button class="btn small" id="btnBack" hidden>← 回地图</button>
+  <div id="ttl"></div>
+  <div class="who"><span id="whoName"></span><button class="btn small ghost" id="btnLogin">🔑 牛牛登录</button></div>
+</header>
+
+<main id="app">
+  <section id="s-start" class="screen">
+    <div class="hero">
+      <div class="hero-em">🏝️🎈🐶</div>
+      <h1>英语启蒙闯关</h1>
+      <p class="sub">Hello! 一起来玩英语吧</p>
+      <button class="btn huge" id="btnStart">开始 ▶</button>
+      <p class="small-note">点「开始」后，浏览器会问是否允许使用<b>摄像头</b>和<b>麦克风</b>（用来挥手、拍手、吹气和跟说）。<br>画面和声音只在本机处理，不上传。不允许也可以点屏幕玩。</p>
+      <label class="opt"><input type="checkbox" id="optRec" checked> 使用浏览器语音识别判断跟说（部分浏览器会把声音发给识别服务；取消勾选则全部由家长确认）</label>
+      <p class="warn" id="loadErr" hidden>没能读取 knowledge-graph.json。请用网址（https 或 localhost）打开，不要直接双击文件。</p>
+    </div>
+  </section>
+
+  <section id="s-map" class="screen" hidden>
+    <p class="lead center">点亮 5 座岛！ 🌟</p>
+    <div id="islands" class="islands"></div>
+    <p class="small-note center" id="guestNote">现在是游客：可以玩所有已开放的关卡，进度只在本次打开期间保留。</p>
+    <div class="map-foot"><button class="tiny-link" id="parentLink">家长进度</button></div>
+  </section>
+
+  <section id="s-level" class="screen" hidden><div id="lvBody"></div></section>
+
+  <section id="s-parent" class="screen" hidden><div id="parentBody"></div></section>
+</main>
+
+<div id="loginModal" class="modal" hidden>
+  <div class="modal-box">
+    <h3>牛牛登录</h3>
+    <input id="loginPass" type="password" placeholder="请输入口令" autocomplete="off">
+    <div class="err" id="loginErr"></div>
+    <div class="nav"><button class="btn" id="loginCancel">取消</button><button class="btn good" id="loginGo">登录</button></div>
+    <p class="small-note">口令只用来区分玩家，不是安全保护（本页是公开网页）。登录后，学习结果才会保存到牛牛名下；不登录也能玩，进度不会保存。</p>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="util.js"></script>
+<script src="store.js"></script>
+<script src="media.js"></script>
+<script src="graph.js"></script>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

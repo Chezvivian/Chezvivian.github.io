@@ -1,0 +1,992 @@
+{
+ "version": 1,
+ "title": "英语启蒙闯关 · 知识图谱",
+ "source": "Cambridge English Pre-A1 Starters 话题范围（词汇和句型为原创改编，不复制官方材料）",
+ "goal": "完成 Pre-A1 启蒙的听说入门：能听懂问候、6 个颜色、数字 one 到 five、6 个动物和 6 个身体部位，并能跟说这些词。",
+ "abilities": [
+  {
+   "id": "heard",
+   "name": "听过",
+   "desc": "播放过"
+  },
+  {
+   "id": "understood",
+   "name": "听懂",
+   "desc": "听到后能指出、摸到或做出正确动作"
+  },
+  {
+   "id": "repeated",
+   "name": "跟说",
+   "desc": "跟着读出来"
+  },
+  {
+   "id": "said",
+   "name": "自己说",
+   "desc": "看到图或听到问题后自己说出来"
+  }
+ ],
+ "passRule": {
+  "pointAccuracy": 0.7
+ },
+ "commands": [
+  {
+   "id": "c-listen",
+   "text": "listen",
+   "zh": "听",
+   "emoji": "👂"
+  },
+  {
+   "id": "c-look",
+   "text": "look",
+   "zh": "看",
+   "emoji": "👀"
+  },
+  {
+   "id": "c-touch",
+   "text": "touch",
+   "zh": "摸 / 点",
+   "emoji": "👆"
+  },
+  {
+   "id": "c-say",
+   "text": "say",
+   "zh": "说",
+   "emoji": "🗣️"
+  },
+  {
+   "id": "c-clap",
+   "text": "clap",
+   "zh": "拍手",
+   "emoji": "👏"
+  },
+  {
+   "id": "c-jump",
+   "text": "jump",
+   "zh": "跳",
+   "emoji": "🦘"
+  },
+  {
+   "id": "c-standup",
+   "text": "stand up",
+   "zh": "站起来",
+   "emoji": "🧍"
+  },
+  {
+   "id": "c-sitdown",
+   "text": "sit down",
+   "zh": "坐下",
+   "emoji": "🪑"
+  }
+ ],
+ "topics": [
+  {
+   "id": "t-greet",
+   "name": "问候",
+   "en": "Greetings",
+   "level": 1,
+   "emoji": "👋"
+  },
+  {
+   "id": "t-color",
+   "name": "颜色",
+   "en": "Colours",
+   "level": 2,
+   "emoji": "🎨"
+  },
+  {
+   "id": "t-number",
+   "name": "数字",
+   "en": "Numbers",
+   "level": 3,
+   "emoji": "🔢"
+  },
+  {
+   "id": "t-animal",
+   "name": "动物",
+   "en": "Animals",
+   "level": 4,
+   "emoji": "🐾"
+  },
+  {
+   "id": "t-body",
+   "name": "身体",
+   "en": "Body",
+   "level": 5,
+   "emoji": "🧍"
+  }
+ ],
+ "words": [
+  {
+   "id": "w-hello",
+   "topic": "t-greet",
+   "text": "hello",
+   "zh": "你好",
+   "visual": {
+    "emoji": "🙋"
+   },
+   "audio": null,
+   "alts": [
+    "hi",
+    "hallo",
+    "hey"
+   ]
+  },
+  {
+   "id": "w-goodbye",
+   "topic": "t-greet",
+   "text": "goodbye",
+   "zh": "再见",
+   "visual": {
+    "emoji": "👋"
+   },
+   "audio": null,
+   "alts": [
+    "bye",
+    "good bye",
+    "bye bye"
+   ]
+  },
+  {
+   "id": "w-name",
+   "topic": "t-greet",
+   "text": "name",
+   "zh": "名字",
+   "visual": {
+    "emoji": "🏷️"
+   },
+   "audio": null,
+   "alts": [
+    "names",
+    "game"
+   ]
+  },
+  {
+   "id": "w-red",
+   "topic": "t-color",
+   "text": "red",
+   "zh": "红色",
+   "visual": {
+    "color": "#e53935"
+   },
+   "audio": null,
+   "alts": [
+    "read"
+   ]
+  },
+  {
+   "id": "w-blue",
+   "topic": "t-color",
+   "text": "blue",
+   "zh": "蓝色",
+   "visual": {
+    "color": "#1e88e5"
+   },
+   "audio": null,
+   "alts": []
+  },
+  {
+   "id": "w-yellow",
+   "topic": "t-color",
+   "text": "yellow",
+   "zh": "黄色",
+   "visual": {
+    "color": "#fdd835"
+   },
+   "audio": null,
+   "alts": []
+  },
+  {
+   "id": "w-green",
+   "topic": "t-color",
+   "text": "green",
+   "zh": "绿色",
+   "visual": {
+    "color": "#43a047"
+   },
+   "audio": null,
+   "alts": []
+  },
+  {
+   "id": "w-pink",
+   "topic": "t-color",
+   "text": "pink",
+   "zh": "粉色",
+   "visual": {
+    "color": "#f48fb1"
+   },
+   "audio": null,
+   "alts": []
+  },
+  {
+   "id": "w-orange",
+   "topic": "t-color",
+   "text": "orange",
+   "zh": "橙色",
+   "visual": {
+    "color": "#fb8c00"
+   },
+   "audio": null,
+   "alts": []
+  },
+  {
+   "id": "w-one",
+   "topic": "t-number",
+   "text": "one",
+   "zh": "一",
+   "visual": {
+    "count": 1
+   },
+   "audio": null,
+   "value": 1,
+   "alts": [
+    "1",
+    "won"
+   ]
+  },
+  {
+   "id": "w-two",
+   "topic": "t-number",
+   "text": "two",
+   "zh": "二",
+   "visual": {
+    "count": 2
+   },
+   "audio": null,
+   "value": 2,
+   "alts": [
+    "2",
+    "to",
+    "too"
+   ]
+  },
+  {
+   "id": "w-three",
+   "topic": "t-number",
+   "text": "three",
+   "zh": "三",
+   "visual": {
+    "count": 3
+   },
+   "audio": null,
+   "value": 3,
+   "alts": [
+    "3",
+    "tree"
+   ]
+  },
+  {
+   "id": "w-four",
+   "topic": "t-number",
+   "text": "four",
+   "zh": "四",
+   "visual": {
+    "count": 4
+   },
+   "audio": null,
+   "value": 4,
+   "alts": [
+    "4",
+    "for"
+   ]
+  },
+  {
+   "id": "w-five",
+   "topic": "t-number",
+   "text": "five",
+   "zh": "五",
+   "visual": {
+    "count": 5
+   },
+   "audio": null,
+   "value": 5,
+   "alts": [
+    "5"
+   ]
+  },
+  {
+   "id": "w-cat",
+   "topic": "t-animal",
+   "text": "cat",
+   "zh": "猫",
+   "visual": {
+    "emoji": "🐱"
+   },
+   "audio": null
+  },
+  {
+   "id": "w-dog",
+   "topic": "t-animal",
+   "text": "dog",
+   "zh": "狗",
+   "visual": {
+    "emoji": "🐶"
+   },
+   "audio": null
+  },
+  {
+   "id": "w-bird",
+   "topic": "t-animal",
+   "text": "bird",
+   "zh": "鸟",
+   "visual": {
+    "emoji": "🐦"
+   },
+   "audio": null,
+   "alts": [
+    "bud",
+    "bed"
+   ]
+  },
+  {
+   "id": "w-fish",
+   "topic": "t-animal",
+   "text": "fish",
+   "zh": "鱼",
+   "visual": {
+    "emoji": "🐟"
+   },
+   "audio": null
+  },
+  {
+   "id": "w-duck",
+   "topic": "t-animal",
+   "text": "duck",
+   "zh": "鸭子",
+   "visual": {
+    "emoji": "🦆"
+   },
+   "audio": null,
+   "alts": [
+    "dark",
+    "dock"
+   ]
+  },
+  {
+   "id": "w-elephant",
+   "topic": "t-animal",
+   "text": "elephant",
+   "zh": "大象",
+   "visual": {
+    "emoji": "🐘"
+   },
+   "audio": null
+  },
+  {
+   "id": "w-head",
+   "topic": "t-body",
+   "text": "head",
+   "zh": "头",
+   "visual": {
+    "emoji": "🙂"
+   },
+   "audio": null,
+   "bodyPart": "head"
+  },
+  {
+   "id": "w-eye",
+   "topic": "t-body",
+   "text": "eye",
+   "zh": "眼睛",
+   "visual": {
+    "emoji": "👁️"
+   },
+   "audio": null,
+   "bodyPart": "eye",
+   "alts": [
+    "i",
+    "eyes"
+   ]
+  },
+  {
+   "id": "w-nose",
+   "topic": "t-body",
+   "text": "nose",
+   "zh": "鼻子",
+   "visual": {
+    "emoji": "👃"
+   },
+   "audio": null,
+   "bodyPart": "nose",
+   "alts": [
+    "nos",
+    "knows"
+   ]
+  },
+  {
+   "id": "w-mouth",
+   "topic": "t-body",
+   "text": "mouth",
+   "zh": "嘴巴",
+   "visual": {
+    "emoji": "👄"
+   },
+   "audio": null,
+   "bodyPart": "mouth",
+   "alts": [
+    "mouse"
+   ]
+  },
+  {
+   "id": "w-ear",
+   "topic": "t-body",
+   "text": "ear",
+   "zh": "耳朵",
+   "visual": {
+    "emoji": "👂"
+   },
+   "audio": null,
+   "bodyPart": "ear",
+   "alts": [
+    "ears",
+    "here"
+   ]
+  },
+  {
+   "id": "w-hand",
+   "topic": "t-body",
+   "text": "hand",
+   "zh": "手",
+   "visual": {
+    "emoji": "✋"
+   },
+   "audio": null,
+   "bodyPart": "hand",
+   "alts": [
+    "hands"
+   ]
+  }
+ ],
+ "patterns": [
+  {
+   "id": "p-greet",
+   "topic": "t-greet",
+   "text": "Hello! What's your name?",
+   "zh": "你好！你叫什么名字？",
+   "visual": {
+    "emoji": "🧒"
+   },
+   "keys": [
+    "hello",
+    "hi",
+    "name"
+   ],
+   "audio": null,
+   "say": {
+    "visual": {
+     "emoji": "🧒"
+    },
+    "question": null,
+    "zh": "对新朋友打个招呼，再问问他的名字"
+   }
+  },
+  {
+   "id": "p-color",
+   "topic": "t-color",
+   "text": "It's red.",
+   "zh": "它是红色的。",
+   "visual": {
+    "color": "#e53935"
+   },
+   "keys": [
+    "red",
+    "read"
+   ],
+   "audio": null,
+   "say": {
+    "visual": {
+     "color": "#e53935"
+    },
+    "question": "What colour is it?",
+    "zh": "问：这是什么颜色？用英语答一答"
+   }
+  },
+  {
+   "id": "p-number",
+   "topic": "t-number",
+   "text": "How many? Three.",
+   "zh": "有几个？三个。",
+   "visual": {
+    "count": 3
+   },
+   "keys": [
+    "three",
+    "3",
+    "tree",
+    "how many"
+   ],
+   "audio": null,
+   "say": {
+    "visual": {
+     "count": 3
+    },
+    "question": "How many?",
+    "zh": "数一数有几个，用英语回答"
+   }
+  },
+  {
+   "id": "p-animal",
+   "topic": "t-animal",
+   "text": "It's a dog.",
+   "zh": "它是一只狗。",
+   "visual": {
+    "emoji": "🐶"
+   },
+   "keys": [
+    "dog"
+   ],
+   "audio": null,
+   "say": {
+    "visual": {
+     "emoji": "🐶"
+    },
+    "question": "What is it?",
+    "zh": "问：这是什么？用英语答一答"
+   }
+  },
+  {
+   "id": "p-body",
+   "topic": "t-body",
+   "text": "Touch your nose.",
+   "zh": "摸摸你的鼻子。",
+   "visual": {
+    "emoji": "👃"
+   },
+   "keys": [
+    "nose",
+    "touch"
+   ],
+   "audio": null,
+   "say": {
+    "visual": {
+     "emoji": "👃"
+    },
+    "question": null,
+    "zh": "指着鼻子，说说要摸哪里"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "w-hello",
+   "to": "t-greet",
+   "type": "belongs"
+  },
+  {
+   "from": "w-goodbye",
+   "to": "t-greet",
+   "type": "belongs"
+  },
+  {
+   "from": "w-name",
+   "to": "t-greet",
+   "type": "belongs"
+  },
+  {
+   "from": "w-red",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "w-blue",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "w-yellow",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "w-green",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "w-pink",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "w-orange",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "w-one",
+   "to": "t-number",
+   "type": "belongs"
+  },
+  {
+   "from": "w-two",
+   "to": "t-number",
+   "type": "belongs"
+  },
+  {
+   "from": "w-three",
+   "to": "t-number",
+   "type": "belongs"
+  },
+  {
+   "from": "w-four",
+   "to": "t-number",
+   "type": "belongs"
+  },
+  {
+   "from": "w-five",
+   "to": "t-number",
+   "type": "belongs"
+  },
+  {
+   "from": "w-cat",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "w-dog",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "w-bird",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "w-fish",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "w-duck",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "w-elephant",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "w-head",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "w-eye",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "w-nose",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "w-mouth",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "w-ear",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "w-hand",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "p-greet",
+   "to": "t-greet",
+   "type": "belongs"
+  },
+  {
+   "from": "p-color",
+   "to": "t-color",
+   "type": "belongs"
+  },
+  {
+   "from": "p-number",
+   "to": "t-number",
+   "type": "belongs"
+  },
+  {
+   "from": "p-animal",
+   "to": "t-animal",
+   "type": "belongs"
+  },
+  {
+   "from": "p-body",
+   "to": "t-body",
+   "type": "belongs"
+  },
+  {
+   "from": "w-hello",
+   "to": "p-greet",
+   "type": "before"
+  },
+  {
+   "from": "w-goodbye",
+   "to": "p-greet",
+   "type": "before"
+  },
+  {
+   "from": "w-name",
+   "to": "p-greet",
+   "type": "before"
+  },
+  {
+   "from": "w-red",
+   "to": "p-color",
+   "type": "before"
+  },
+  {
+   "from": "w-blue",
+   "to": "p-color",
+   "type": "before"
+  },
+  {
+   "from": "w-yellow",
+   "to": "p-color",
+   "type": "before"
+  },
+  {
+   "from": "w-green",
+   "to": "p-color",
+   "type": "before"
+  },
+  {
+   "from": "w-pink",
+   "to": "p-color",
+   "type": "before"
+  },
+  {
+   "from": "w-orange",
+   "to": "p-color",
+   "type": "before"
+  },
+  {
+   "from": "w-one",
+   "to": "p-number",
+   "type": "before"
+  },
+  {
+   "from": "w-two",
+   "to": "p-number",
+   "type": "before"
+  },
+  {
+   "from": "w-three",
+   "to": "p-number",
+   "type": "before"
+  },
+  {
+   "from": "w-four",
+   "to": "p-number",
+   "type": "before"
+  },
+  {
+   "from": "w-five",
+   "to": "p-number",
+   "type": "before"
+  },
+  {
+   "from": "w-cat",
+   "to": "p-animal",
+   "type": "before"
+  },
+  {
+   "from": "w-dog",
+   "to": "p-animal",
+   "type": "before"
+  },
+  {
+   "from": "w-bird",
+   "to": "p-animal",
+   "type": "before"
+  },
+  {
+   "from": "w-fish",
+   "to": "p-animal",
+   "type": "before"
+  },
+  {
+   "from": "w-duck",
+   "to": "p-animal",
+   "type": "before"
+  },
+  {
+   "from": "w-elephant",
+   "to": "p-animal",
+   "type": "before"
+  },
+  {
+   "from": "w-head",
+   "to": "p-body",
+   "type": "before"
+  },
+  {
+   "from": "w-eye",
+   "to": "p-body",
+   "type": "before"
+  },
+  {
+   "from": "w-nose",
+   "to": "p-body",
+   "type": "before"
+  },
+  {
+   "from": "w-mouth",
+   "to": "p-body",
+   "type": "before"
+  },
+  {
+   "from": "w-ear",
+   "to": "p-body",
+   "type": "before"
+  },
+  {
+   "from": "w-hand",
+   "to": "p-body",
+   "type": "before"
+  },
+  {
+   "from": "t-color",
+   "to": "t-animal",
+   "type": "combine",
+   "example": "a red bird",
+   "note": "颜色 + 动物，以后可做「a red bird」组合关卡（第一版只记录，不做关卡）"
+  }
+ ],
+ "levels": [
+  {
+   "id": 1,
+   "topic": "t-greet",
+   "title": "问候",
+   "words": [
+    "w-hello",
+    "w-goodbye",
+    "w-name"
+   ],
+   "pattern": "p-greet",
+   "teachCommands": [
+    "listen",
+    "say"
+   ],
+   "game": {
+    "type": "wave",
+    "title": "挥手打招呼",
+    "hint": "听到英语，就对着摄像头挥挥手！",
+    "rounds": [
+     "w-hello",
+     "w-goodbye",
+     "w-hello"
+    ],
+    "passMin": 2,
+    "timeout": 25
+   }
+  },
+  {
+   "id": 2,
+   "topic": "t-color",
+   "title": "颜色",
+   "words": [
+    "w-red",
+    "w-blue",
+    "w-yellow",
+    "w-green",
+    "w-pink",
+    "w-orange"
+   ],
+   "pattern": "p-color",
+   "teachCommands": [
+    "touch"
+   ],
+   "game": {
+    "type": "touch",
+    "style": "balloon",
+    "title": "颜色气球",
+    "hint": "听到颜色，举手碰一碰对应颜色的气球！",
+    "choices": 4,
+    "passMin": 4,
+    "timeout": 25
+   }
+  },
+  {
+   "id": 3,
+   "topic": "t-number",
+   "title": "数字",
+   "words": [
+    "w-one",
+    "w-two",
+    "w-three",
+    "w-four",
+    "w-five"
+   ],
+   "pattern": "p-number",
+   "teachCommands": [
+    "clap"
+   ],
+   "game": {
+    "type": "count",
+    "title": "数字泡泡",
+    "hint": "听到数字，拍手或吹气，次数和数字一样多！",
+    "passMin": 3,
+    "timeout": 30
+   }
+  },
+  {
+   "id": 4,
+   "topic": "t-animal",
+   "title": "动物",
+   "words": [
+    "w-cat",
+    "w-dog",
+    "w-bird",
+    "w-fish",
+    "w-duck",
+    "w-elephant"
+   ],
+   "pattern": "p-animal",
+   "teachCommands": [
+    "look",
+    "touch"
+   ],
+   "game": {
+    "type": "touch",
+    "style": "grid",
+    "title": "动物找一找",
+    "hint": "听到动物名，伸手或移动身体去找它！",
+    "passMin": 4,
+    "timeout": 25
+   }
+  },
+  {
+   "id": 5,
+   "topic": "t-body",
+   "title": "身体",
+   "words": [
+    "w-head",
+    "w-eye",
+    "w-nose",
+    "w-mouth",
+    "w-ear",
+    "w-hand"
+   ],
+   "pattern": "p-body",
+   "teachCommands": [
+    "touch",
+    "listen"
+   ],
+   "game": {
+    "type": "body",
+    "title": "身体指令",
+    "hint": "听到指令，用手摸摸自己的对应部位！",
+    "prompt": "Touch your {text}.",
+    "passMin": 4,
+    "timeout": 25
+   }
+  }
+ ]
+}
