@@ -38,6 +38,9 @@
   .scroll strong { font-family: var(--brush); font-weight: 400; font-size: clamp(36px, 4.6vw, 52px); line-height: 1.15; white-space: nowrap; }
   .scroll span { font-size: clamp(16px, 1.8vw, 20px); color: var(--ink-soft); text-align: center; }
   nav > .scroll { margin: 8px 8px; }
+  #fortune { position: relative; width: min(100%, 460px); margin-top: clamp(14px, 3vh, 28px); }
+  #fortune .fortune { background: rgba(251,248,239,.92); border-radius: 12px; padding: 8px 14px; }
+  .hall .lamb-toggle { position: relative; margin-top: 12px; }
   .note { position: relative; margin-top: clamp(20px, 4vh, 40px); font-size: clamp(16px, 2vw, 20px); text-align: center; line-height: 1.7; max-width: 36em; background: rgba(251,248,239,.85); padding: 8px 18px; border-radius: 12px; }
 
   @media (min-width: 1100px) {
@@ -78,14 +81,25 @@
   </header>
 
   <nav aria-label="选择游戏">
-    <a class="scroll" href="yuanbao/" style="--mount:#8c7340"><img src="assets/icons/yuanbao.svg" alt=""><strong>接元宝</strong><span>用手和头接住它</span></a>
+    <a class="scroll" href="yuanbao/" style="--mount:#8c7340"><img src="assets/icons/yuanbao.svg" alt=""><strong>接元宝</strong><span>合力抱回大元宝</span></a>
     <a class="scroll" href="snowman/" style="--mount:#56767c"><img src="assets/icons/snowman.svg" alt=""><strong>堆雪人</strong><span>滚雪球，戴帽子</span></a>
-    <a class="scroll" href="lion-dance/" style="--mount:#8f4a38"><img src="assets/icons/lion.svg" alt=""><strong>舞狮</strong><span>动一动，狮子跟着舞</span></a>
-    <a class="scroll" href="couplets/" style="--mount:#667a5c"><img src="assets/icons/couplets.svg" alt=""><strong>贴春联</strong><span>贴好春联开大门</span></a>
-    <a class="scroll" href="paper-cut/" style="--mount:#94686a"><img src="assets/icons/paper-cut.svg" alt=""><strong>剪窗花</strong><span>划一划，剪出花样</span></a>
+    <a class="scroll" href="lion-dance/" style="--mount:#8f4a38"><img src="assets/icons/lion.svg" alt=""><strong>舞狮</strong><span>带着狮子去采青</span></a>
+    <a class="scroll" href="couplets/" style="--mount:#667a5c"><img src="assets/icons/couplets.svg" alt=""><strong>贴春联</strong><span>刷浆糊，开大门</span></a>
+    <a class="scroll" href="paper-cut/" style="--mount:#94686a"><img src="assets/icons/paper-cut.svg" alt=""><strong>剪窗花</strong><span>停一停，剪出花样</span></a>
   </nav>
 
+  <div id="fortune"></div>
   <p class="note">游戏用电脑摄像头做动作，画面只在本机处理，不会上传。<br>摄像头用不了时，用鼠标或手指也能玩。</p>
 </main>
+<script src="shared/fortune.js"></script>
+<script>
+  (function () {
+    var box = document.getElementById("fortune");
+    function show() { box.innerHTML = NY.fortune.meter(0); }
+    show(); NY.fortune.start(box.parentNode);
+    // 从游戏页返回时刷新进度
+    window.addEventListener("pageshow", function () { show(); NY.fortune.start(); });
+  })();
+</script>
 </body>
 </html>

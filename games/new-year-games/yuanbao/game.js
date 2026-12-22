@@ -4,6 +4,7 @@
   var NY = window.NY, TAU = NY.TAU, D = NY.draw;
   var DURATION = 45;
   var items = [], flying = [], count = 0, spawn = 0, bump = 0;
+  var BIG_AT = [9, 21, 33], big = null, bigNext = 0, bigCaught = 0, warned = -1, nag = 0;
 
   function basket(api) {
     var w = Math.min(api.W * 0.6, api.H * 0.38, 380), h = w * 0.46;
@@ -58,19 +59,21 @@
       var f = flying[i]; f.t += dt / 0.55;
       var e = f.t * f.t * (3 - 2 * f.t);
       f.x = f.fx + (b.cx - f.fx) * e; f.y = f.fy + (b.top - f.fy) * e - Math.sin(Math.min(1, f.t) * Math.PI) * api.U * 0.12;
-      if (f.t >= 1) { flying.splice(i, 1); count++; bump = 0.5; api.burst(b.cx, b.top, "#e8c56a", 10, 0.6); }
+      if (f.t >= 1) { flying.splice(i, 1); count += f.value || 1; bump = f.value ? 1 : 0.5; api.burst(b.cx, b.top, "#e8c56a", f.value ? 40 : 10, f.value ? 1.2 : 0.6); }
     }
     if (api.state !== "playing") return;
 
-    var total = count + flying.length;
+    var total = flying.reduce(function (a, f) { return a + (f.value || 1); }, count);
     var left = Math.max(0, Math.ceil(DURATION - api.time));
     api.hud("元宝 " + total + " 个 · 还剩 " + left + " 秒");
     if (api.time >= DURATION) {
-      count += flying.length; flying = []; items = [];
+      count = total; flying = []; items = []; big = null;
       NY.audio.success(); api.confetti(api.W / 2, api.H * 0.45, 90);
-      api.finish("接到 " + count + " 个元宝", count >= 30 ? "招财进宝，好手气！" : count >= 15 ? "财源滚滚，新年大吉！" : "元宝进篮，福气进门！");
+      api.finish("接到 " + count + " 个元宝", (bigCaught ? "还抱回了 " + bigCaught + " 个大元宝！" : count >= 15 ? "财源滚滚，新年大吉！" : "元宝进篮，福气进门！"), bigCaught * 2 + (count >= 30 ? 1 : 0));
       return;
     }
+
+    updateBig(dt, api);
 
     spawn -= dt;
     if (spawn <= 0 && api.time < DURATION - 1.5) {
@@ -98,6 +101,66 @@
     }
   }
 
+  // 大元宝：要两只手从左右两边一起托住
+  function updateBig(dt, api) {
+    nag -= dt;
+    if (bigNext < BIG_AT.length && api.time >= BIG_AT[bigNext] - 1.8 && warned < bigNext) {
+      warned = bigNext; api.toast("大元宝来啦，两个人一起托！"); NY.audio.gong();
+    }
+    if (bigNext < BIG_AT.length && api.time >= BIG_AT[bigNext]) {
+      var s = Math.max(150, api.U * 0.32);
+      big = { x: api.W * (0.34 + Math.random() * 0.32), y: -s * 0.4, s: s, hold: 0, taps: 0, big: true };
+      bigNext++;
+    }
+    if (!big) return;
+    var lefts = [], rights = [], touching = 0;
+    api.hands.forEach(function (h) {
+      if (Math.hypot(h.x - big.x, h.y - big.y) > big.s * 0.6 + h.r) return;
+      touching++;
+      if (h.x < big.x - big.s * 0.08) lefts.push(h); else if (h.x > big.x + big.s * 0.08) rights.push(h);
+    });
+    var both = api.mode === "camera" || api.hands.length > 1 ? lefts.length && rights.length : false;
+    if (both) {
+      big.hold += dt;
+      if (Math.random() < dt * 14) api.burst(big.x + (Math.random() - 0.5) * big.s, big.y, "#ffd76a", 6, 0.7);
+    } else {
+      big.hold = Math.max(0, big.hold - dt * 1.5);
+      big.y += api.H * 0.09 * dt;
+      if (api.mode === "camera" && touching && nag <= 0) {
+        nag = 1.4; big.y -= api.H * 0.04; NY.audio.pick();
+        api.floatText(big.x, big.y - big.s * 0.4, "两边一起托！", "#a23a2a");
+      }
+    }
+    var tapped = api.taps.some(function (q) { return Math.hypot(q.x - big.x, q.y - big.y) < big.s * 0.6; });
+    if (tapped) { big.taps++; big.y -= api.H * 0.03; NY.audio.pick(); if (big.taps < 3) api.floatText(big.x, big.y - big.s * 0.4, "再点 " + (3 - big.taps) + " 下", "#a23a2a"); }
+    if (big.hold >= 1 || big.taps >= 3) {
+      var coop = big.hold >= 1 && lefts.some(function (a) { return rights.some(function (b) { return a.player !== b.player; }); });
+      big.value = coop ? 10 : 5; big.fx = big.x; big.fy = big.y; big.t = 0; big.rot = 0;
+      flying.push(big); bigCaught++;
+      api.toast(coop ? "合作成功 +10" : "大元宝到手 +5"); NY.audio.success(); if (coop) NY.audio.gong();
+      api.confetti(big.x, big.y, coop ? 90 : 45); api.burst(big.x, big.y, "#ffd76a", 50, 1.6);
+      big = null;
+    } else if (big.y > api.H + big.s) big = null;
+  }
+
+  function drawBig(c, api) {
+    if (!big) return;
+    var wob = Math.sin(api.clock * 3) * 0.06;
+    glowIngot(c, big.x, big.y, big.s, wob);
+    D.fu(c, big.x, big.y + big.s * 0.12, big.s * 0.17, "福");
+    // 左右两个托手的位置
+    [-1, 1].forEach(function (d) {
+      var x = big.x + d * big.s * 0.52;
+      c.save(); c.setLineDash([8, 7]); c.lineWidth = 4; c.strokeStyle = "#fbf8ef"; c.beginPath(); c.arc(x, big.y + big.s * 0.12, big.s * 0.16, 0, TAU); c.stroke();
+      c.setLineDash([]); c.fillStyle = "#4a2f1d"; c.font = big.s * 0.15 + "px " + NY.BRUSH; c.textAlign = "center"; c.textBaseline = "middle";
+      c.lineWidth = 5; c.strokeStyle = "#fbf8ef"; c.strokeText("托", x, big.y + big.s * 0.12); c.fillText("托", x, big.y + big.s * 0.12); c.restore();
+    });
+    if (big.hold > 0) {
+      c.lineWidth = 12; c.lineCap = "round"; c.strokeStyle = "#c9502f"; c.beginPath();
+      c.arc(big.x, big.y, big.s * 0.66, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, big.hold)); c.stroke();
+    }
+  }
+
   function glowIngot(c, x, y, s, rot) {
     var g = c.createRadialGradient(x, y, s * 0.1, x, y, s * 0.85);
     g.addColorStop(0, "rgba(255,221,120,.7)"); g.addColorStop(1, "rgba(255,221,120,0)");
@@ -105,13 +168,16 @@
     D.yuanbao(c, x, y, s, rot);
   }
 
+  function reset() { items = []; flying = []; count = 0; big = null; bigNext = 0; bigCaught = 0; warned = -1; }
+  NY.bigIngot = function () { return big; };
+
   NY.run({
     title: "接元宝",
-    intro: "用<b>手</b>或<b>头</b>去接天上落下的金元宝，接到的元宝会装进花篮。可以一个人接，也可以全家一起接。",
+    intro: "用<b>手</b>或<b>头</b>去接金元宝。<b>大元宝</b>要两只手从左右一起托住，两个人合作托住算 10 个！用鼠标时连点三下。",
     showHeads: true,
     endTop: true,
-    prepare: function () { items = []; flying = []; count = 0; },
-    start: function (api) { items = []; flying = []; count = 0; spawn = 0.3; api.toast("元宝来啦！"); },
+    prepare: reset,
+    start: function (api) { reset(); spawn = 0.3; api.toast("元宝来啦！"); },
     update: update,
     draw: function (c, api) {
       var s = Math.max(38, api.U * 0.09), sway = Math.sin(api.clock * 0.9) * 0.02;
@@ -119,7 +185,8 @@
       D.lantern(c, api.W - s * 0.9, api.U * 0.2, s, -sway);
       drawBasket(c, api);
       items.forEach(function (it) { glowIngot(c, it.x, it.y, it.s, it.rot + Math.sin(it.ph) * 0.12); });
-      flying.forEach(function (f) { glowIngot(c, f.x, f.y, f.s * (1 - f.t * 0.4), f.rot + f.t * 3); });
+      drawBig(c, api);
+      flying.forEach(function (f) { glowIngot(c, f.x, f.y, f.s * (1 - f.t * (f.big ? 0.7 : 0.4)), f.rot + f.t * 3); });
     }
   });
 })();

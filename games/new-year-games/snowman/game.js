@@ -5,7 +5,7 @@
   var SIZE = [0.14, 0.105, 0.078];                 // 身子、肚子、脑袋（相对屏幕短边）
   var START = [[0.17, 0.66], [0.5, 0.48], [0.83, 0.66]];
   var NAMES = ["身子", "肚子", "脑袋"];
-  var balls = [], items = [], phase = "roll", phaseT = 0, crunch = 0, flakes = [];
+  var balls = [], items = [], phase = "roll", phaseT = 0, crunch = 0, flakes = [], pushing = {};
   var i;
   for (i = 0; i < 70; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3, v: 0.02 + Math.random() * 0.04, p: Math.random() * TAU });
 
@@ -50,6 +50,7 @@
         var dx = b.x - h.x, dy = b.y - h.y, d = Math.hypot(dx, dy) || 1, reach = r + h.r * 0.8;
         if (d > reach) return;
         var push = (reach - d) * Math.min(1, dt * 7);
+        pushing[h.key] = { ang: Math.atan2(dy, dx), t: 0.2 };
         b.x += dx / d * push; b.y += dy / d * push;
         b.vx += h.vx * dt * 2.2; b.vy += h.vy * dt * 2.2;
         // 在雪球上搓、推都会让它长大
@@ -121,11 +122,12 @@
 
   function update(dt, api) {
     phaseT += dt;
+    Object.keys(pushing).forEach(function (k) { if ((pushing[k].t -= dt) <= 0) delete pushing[k]; });
     if (api.state !== "playing") return;
     if (phase === "roll") roll(dt, api);
     else if (phase === "stand") stand(dt, api);
     else if (phase === "dress") dress(dt, api);
-    else if (phaseT > 2.5) api.finish("雪人堆好啦", "一共用了 " + Math.round(api.time) + " 秒，瑞雪兆丰年！");
+    else if (phaseT > 2.5) api.finish("雪人堆好啦", "一共用了 " + Math.round(api.time) + " 秒，瑞雪兆丰年！", api.time < 60 ? 5 : api.time < 100 ? 3 : 1);
   }
 
   // ---------- 绘制 ----------
@@ -198,7 +200,7 @@
         var owner = api.playerActive(b.n), col = api.color(b.n);
         c.lineWidth = 7; c.lineCap = "round"; c.strokeStyle = "rgba(90,120,140,.25)"; c.beginPath(); c.arc(b.x, b.y, r + 10, 0, TAU); c.stroke();
         c.strokeStyle = owner ? col : "#8a7a66"; c.beginPath(); c.arc(b.x, b.y, r + 10, -Math.PI / 2, -Math.PI / 2 + TAU * b.p); c.stroke();
-        var label = NAMES[b.n] + (api.people > 1 && owner ? "·" + NY.PLAYERS[b.n].name : "");
+        var label = NAMES[b.n] + (api.people > 1 && owner ? "·" + NY.PLAYERS[b.n].name.replace("圈", "手套") : "");
         c.font = Math.max(22, api.U * 0.042) + "px " + NY.BRUSH; c.textAlign = "center"; c.textBaseline = "middle";
         c.lineWidth = 5; c.strokeStyle = "#fbf8ef"; c.strokeText(label, b.x, b.y); c.fillStyle = owner ? col : "#4a2f1d"; c.fillText(label, b.x, b.y);
       }
@@ -223,9 +225,36 @@
     }
   }
 
+  // 左右手套：照镜子看，左手的大拇指在右边。推雪球时张开成推掌，并标出推的方向
+  function drawHand(c, h) {
+    var r = h.r * 1.15, side = h.side === "L" ? "L" : "R", thumb = side === "L" ? 1 : -1, push = pushing[h.key];
+    c.save(); c.translate(h.x, h.y); c.lineJoin = "round"; c.lineCap = "round";
+    function parts(stroke) {
+      var list = [];
+      if (push) { // 张开的手掌：四指加拇指
+        [-0.62, -0.21, 0.21, 0.62].forEach(function (dx, i) { list.push([dx * r, -r * 0.2, dx * r * 1.25, -r * (i === 0 || i === 3 ? 1.12 : 1.38), r * 0.34]); });
+        list.push([thumb * r * 0.6, r * 0.35, thumb * r * 1.35, -r * 0.25, r * 0.38]);
+      } else { // 连指手套
+        list.push([0, -r * 0.1, 0, -r * 0.6, r * 1.5]);
+        list.push([thumb * r * 0.55, r * 0.35, thumb * r * 1.05, -r * 0.15, r * 0.5]);
+      }
+      list.forEach(function (f) { c.strokeStyle = stroke ? "#fbf8ef" : h.color; c.lineWidth = f[4] + (stroke ? 8 : 0); c.beginPath(); c.moveTo(f[0], f[1]); c.lineTo(f[2], f[3]); c.stroke(); });
+      c.beginPath(); c.arc(0, r * 0.2, r * 0.78 + (stroke ? 4 : 0), 0, TAU); c.fillStyle = stroke ? "#fbf8ef" : h.color; c.fill();
+    }
+    parts(true); parts(false);
+    c.fillStyle = "#fbf8ef"; NY.draw.roundRect(c, -r * 0.7, r * 0.85, r * 1.4, r * 0.4, r * 0.15); c.fill(); c.strokeStyle = h.color; c.lineWidth = 3; c.stroke();
+    if (h.side !== "P") { c.fillStyle = "#fbf8ef"; c.font = r * 0.95 + "px " + NY.BRUSH; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(side === "L" ? "左" : "右", 0, r * 0.2); }
+    if (push) {
+      c.rotate(push.ang); c.fillStyle = "#e3ab34"; c.strokeStyle = "#fbf8ef"; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(r * 2.7, 0); c.lineTo(r * 1.95, -r * 0.55); c.lineTo(r * 1.95, -r * 0.22); c.lineTo(r * 1.35, -r * 0.22);
+      c.lineTo(r * 1.35, r * 0.22); c.lineTo(r * 1.95, r * 0.22); c.lineTo(r * 1.95, r * 0.55); c.closePath(); c.stroke(); c.fill();
+    }
+    c.restore();
+  }
+
   NY.run({
     title: "堆雪人",
-    intro: "用手在雪球上<b>推一推、搓一搓</b>，让三团雪球滚大，再推到中间。雪人立起来以后，用手把<b>帽子</b>和<b>围巾</b>给它戴上。多人时，每人负责和自己手圈同色的那一团。",
+    intro: "用手在雪球上<b>推一推、搓一搓</b>，让三团雪球滚大，再推到中间。雪人立起来以后，用手把<b>帽子</b>和<b>围巾</b>给它戴上。手套上写着左右手。多人时，每人负责和自己手套同色的那一团。",
     init: reset,
     prepare: reset,
     start: function (api) { reset(api); api.toast("滚雪球啦！"); },
@@ -235,6 +264,7 @@
       items.forEach(function (it) { if (it.on) { var t = itemTarget(api, it); it.x = t.x; it.y = t.y; } });
       if (phase === "dress" || phase === "cheer") { var s = stack(api); balls.forEach(function (b) { b.x = s[b.n].x; b.y = s[b.n].y; }); }
     },
+    drawHand: drawHand,
     update: update,
     draw: draw
   });

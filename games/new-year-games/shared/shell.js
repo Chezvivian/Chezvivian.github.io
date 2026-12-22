@@ -92,7 +92,7 @@
       '<section class="panel" id="msgPanel" hidden><h2 id="msgTitle"></h2><p id="msgText"></p><div class="row">' +
       '<button class="btn main" id="altBtn" type="button">用鼠标或手指玩</button>' +
       '<button class="btn" id="retryBtn" type="button">再试一次摄像头</button></div></section>' +
-      '<section class="panel sheet' + (game.endTop ? " top" : "") + '" id="endPanel" hidden><h2 id="endTitle"></h2><p id="endText"></p><div class="row">' +
+      '<section class="panel sheet' + (game.endTop ? " top" : "") + '" id="endPanel" hidden><h2 id="endTitle"></h2><p id="endText"></p><div id="endFortune"></div><div class="row">' +
       '<button class="btn main" id="againBtn" type="button" data-dwell>' + (game.againLabel || "再玩一次") + "</button>" +
       '<a class="btn" href="../">返回新年小游戏</a></div></section>';
     document.body.appendChild(stage);
@@ -101,11 +101,11 @@
     var canvas = $("canvas"), ctx = canvas.getContext("2d"), video = $("video");
     var state = "start", mode = "camera", stream = null, session = 0;
     var readyTime = 0, countdown = 0, lastCount = 0, finishedAt = 0;
-    var tracked = {}, pointers = {}, particles = [], floaters = [], dwell = new Map();
+    var tracked = {}, pointers = {}, taps = [], particles = [], floaters = [], dwell = new Map();
 
     var api = {
       W: 0, H: 0, U: 0, ctx: ctx, time: 0, clock: 0,
-      hands: [], heads: [], people: 0, playerIds: [],
+      hands: [], heads: [], taps: [], people: 0, playerIds: [],
       get mode() { return mode; },
       get state() { return state; },
       stage: stage,
@@ -113,10 +113,14 @@
       color: function (id) { return NY.PLAYERS[id % 3].color; },
       hud: function (text) { var h = $("hud"); if (h.textContent !== text) h.textContent = text; h.hidden = !text; },
       toast: function (text) { var t = $("toast"); t.textContent = text; t.classList.remove("show"); void t.offsetWidth; t.classList.add("show"); },
-      finish: function (title, text) {
+      // bonus：0~5，表现好多给一点福气
+      finish: function (title, text, bonus) {
         if (state !== "playing") return;
         state = "done"; finishedAt = api.clock;
         $("endTitle").textContent = title; $("endText").textContent = text;
+        var gained = 10 + Math.max(0, Math.min(5, Math.round(bonus || 0)));
+        NY.fortune.add(gained);
+        $("endFortune").innerHTML = NY.fortune.meter(gained);
         showPanel("endPanel");
         NY.audio.music(false);
       },
@@ -267,6 +271,8 @@
       if (down !== undefined) p.down = down;
     }
     canvas.addEventListener("pointerdown", function (e) {
+      var box = canvas.getBoundingClientRect();
+      if (mode === "pointer") taps.push({ x: e.clientX - box.left, y: e.clientY - box.top });
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
       setPointer(e, true);
     });
@@ -328,6 +334,7 @@
         ctx.restore();
       });
     }
+    NY.drawCursor = function (h) { drawCursor(h); };
     function drawCursor(h, isHead) {
       ctx.save();
       ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU);
@@ -346,6 +353,8 @@
     function frame(nowMs) {
       var dt = Math.max(0.001, Math.min(0.05, (nowMs - last) / 1000)); last = nowMs; api.clock += dt;
       readInput(dt);
+      api.taps = taps.splice(0);
+      if (mode === "camera" && api.hands.length) NY.fortune.follow(api.hands[0].x, api.hands[0].y);
       if (state === "waiting") {
         if (api.hands.length) readyTime += dt; else readyTime = Math.max(0, readyTime - dt * 2);
         if (readyTime > 0.7) { state = "countdown"; countdown = 3; lastCount = 4; }
@@ -387,6 +396,7 @@
     window.addEventListener("pagehide", function () { session++; stopCamera(); NY.audio.music(false); });
     window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
 
+    NY.fortune.start($("top"));
     if (game.init) game.init(api);
     resize();
     if (game.prepare) game.prepare(api);
