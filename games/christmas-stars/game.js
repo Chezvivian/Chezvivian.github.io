@@ -202,7 +202,7 @@
       var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
       var none = e && (e.name === "NotFoundError" || e.name === "OverconstrainedError");
       return showMsg(denied ? "没有拿到摄像头权限" : none ? "没有找到摄像头" : "摄像头打不开",
-        (denied ? "请在浏览器地址栏允许使用摄像头后重试；如果是嵌在播客页里，可以点页面上的「在新窗口打开游戏」。" : none ? "请连接摄像头后重试。" : "可能被其他程序占用了。") + "也可以先用鼠标或手指玩。");
+        (denied ? "请在浏览器地址栏允许使用摄像头后重试；如果是嵌在游戏介绍页里，可以点页面上的「在新窗口打开游戏」。" : none ? "请连接摄像头后重试。" : "可能被其他程序占用了。") + "也可以先用鼠标或手指玩。");
     }
     if (cancelled()) { stopCamera(); return; }
     video.srcObject = stream;

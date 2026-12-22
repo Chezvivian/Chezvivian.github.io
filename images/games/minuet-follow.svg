@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <filter id="cut" x="-15%" y="-15%" width="130%" height="130%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/>
+    <feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<style>
+  .fall { animation: fall 2.4s ease-in-out infinite alternate; }
+  .b { animation-delay: -.8s; } .c { animation-delay: -1.6s; }
+  @keyframes fall { from { transform: translateY(-10px); } to { transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) { .fall { animation: none; } }
+</style>
+<g filter="url(#cut)" fill="none" stroke="#b08a3e" stroke-width="5" stroke-linecap="round">
+  <path d="M34 262C110 208 176 318 262 270S352 212 370 224"/>
+  <path d="M34 282C110 228 176 338 262 290S352 232 370 244"/>
+  <path d="M34 302C110 248 176 358 262 310S352 252 370 264"/>
+</g>
+<g class="fall" filter="url(#cut)" fill="#4b3f8f" stroke="#4b3f8f" stroke-linecap="round">
+  <ellipse cx="128" cy="166" rx="31" ry="23" transform="rotate(-20 128 166)"/><ellipse cx="228" cy="140" rx="31" ry="23" transform="rotate(-20 228 140)"/>
+  <path d="M154 158V52M254 132V28" stroke-width="12"/><path d="M149 46 259 20V52L149 78Z" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g class="fall b" filter="url(#cut)" fill="#c2503f" stroke="#c2503f" stroke-linecap="round">
+  <ellipse cx="300" cy="182" rx="29" ry="21" transform="rotate(-20 300 182)"/>
+  <path d="M324 174V74" stroke-width="11"/><path d="M324 74C330 102 374 106 362 154C360 122 338 120 324 112Z" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g class="fall c" filter="url(#cut)" fill="#23806f" stroke="#23806f" stroke-linecap="round">
+  <ellipse cx="62" cy="126" rx="24" ry="18" transform="rotate(-20 62 126)"/>
+  <path d="M82 120V40" stroke-width="10"/><path d="M82 40C88 62 120 68 112 104C108 80 94 78 82 72Z" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g class="fall b" filter="url(#cut)" fill="#d7962a" stroke="#d7962a" stroke-linecap="round">
+  <ellipse cx="190" cy="244" rx="21" ry="15" transform="rotate(-20 190 244)"/><path d="M207 239V180" stroke-width="9"/>
+</g>
+<g filter="url(#cut)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M132 300 148 346" stroke="#f2c5a3" stroke-width="26" fill="none"/>
+  <path d="M132 340Q152 326 168 342L170 364Q128 388 92 370Q80 350 104 350Q120 352 132 340Z" fill="#a63d55" stroke="#77273b" stroke-width="4"/>
+  <path d="M286 300 268 346" stroke="#f2c5a3" stroke-width="26" fill="none"/>
+  <path d="M284 340Q264 326 248 342L246 364Q288 388 324 370Q336 350 312 350Q296 352 284 340Z" fill="#a63d55" stroke="#77273b" stroke-width="4"/>
+  <g stroke="#f4d77f" stroke-width="5" fill="none"><path d="M140 346l22 8M276 346l-22 8"/></g>
+</g>
+</svg>

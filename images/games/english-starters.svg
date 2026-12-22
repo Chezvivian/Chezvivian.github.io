@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <filter id="cut" x="-10%" y="-10%" width="120%" height="120%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/>
+    <feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<style>
+  .talk { animation: talk 1.4s ease-in-out infinite; transform-origin: 280px 110px; }
+  .mouth { animation: mouth .7s ease-in-out infinite alternate; transform-origin: 164px 224px; }
+  @keyframes talk { 50% { transform: scale(1.05); } }
+  @keyframes mouth { from { transform: scaleY(.6); } to { transform: scaleY(1.05); } }
+  @media (prefers-reduced-motion: reduce) { .talk, .mouth { animation: none; } }
+</style>
+<g filter="url(#cut)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M82 384C82 308 112 270 162 270S244 308 244 384Z" fill="#3f7fb5" stroke="#2a5c87" stroke-width="4"/>
+  <path d="M138 272Q162 300 188 272" fill="#fbf3e4" stroke="#2a5c87" stroke-width="4"/>
+  <path d="M220 320Q278 318 292 262" fill="none" stroke="#3f7fb5" stroke-width="32"/>
+  <g fill="#f6c9a4" stroke="#b9784f" stroke-width="4"><path d="M276 262C266 244 270 228 278 228L281 244L286 218C290 208 302 210 301 221L299 242L309 222C316 212 326 220 320 230L310 248L322 240C332 236 336 248 326 254C316 272 290 282 276 262Z"/></g>
+  <g fill="#f6c9a4" stroke="#b9784f" stroke-width="4"><circle cx="80" cy="188" r="17"/><circle cx="246" cy="188" r="17"/><ellipse cx="163" cy="182" rx="84" ry="86"/></g>
+  <path d="M78 182C68 102 118 76 168 80C228 80 262 116 248 182C236 162 226 148 220 130C190 156 136 164 100 148C92 158 86 168 78 182Z" fill="#4a3226" stroke="#35231a" stroke-width="4"/>
+  <path d="M160 82Q156 50 188 52Q174 62 182 82" fill="#4a3226" stroke="#35231a" stroke-width="4"/>
+  <g fill="#2a2320"><ellipse cx="132" cy="186" rx="9" ry="12"/><ellipse cx="194" cy="186" rx="9" ry="12"/></g>
+  <g fill="#fff"><circle cx="135" cy="181" r="3.500"/><circle cx="197" cy="181" r="3.500"/></g>
+  <g fill="#ee9488" opacity=".65"><ellipse cx="110" cy="215" rx="16" ry="10"/><ellipse cx="217" cy="215" rx="16" ry="10"/></g>
+  <g class="mouth"><path d="M140 224Q164 216 188 224Q184 254 164 254T140 224Z" fill="#8e2f2b" stroke="#6b211e" stroke-width="4"/><path d="M151 244Q164 232 178 244Q164 254 151 244Z" fill="#ef8f86"/></g>
+  <g class="talk"><path d="M228 40H352Q380 40 380 68V128Q380 156 352 156H292L250 184L260 154Q214 150 214 120V68Q214 40 228 40Z" fill="#ffd45c" stroke="#b9821a" stroke-width="4"/>
+    <text x="297" y="114" font-family="'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif" font-size="46" font-weight="700" fill="#4a3226" text-anchor="middle">Hello!</text></g>
+  <g font-family="'Trebuchet MS',sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">
+    <g transform="translate(50 76) rotate(-14)"><rect x="-26" y="-26" width="52" height="52" rx="9" fill="#d0584a"/><text y="12">A</text></g>
+    <g transform="translate(336 340) rotate(12)"><rect x="-28" y="-28" width="56" height="56" rx="9" fill="#4f9a6a"/><text y="12">B</text></g>
+    <g transform="translate(354 218) rotate(-8)"><rect x="-23" y="-23" width="46" height="46" rx="8" fill="#8a69b3"/><text y="11" font-size="30">C</text></g>
+  </g>
+</g>
+</svg>

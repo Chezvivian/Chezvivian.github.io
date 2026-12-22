@@ -175,7 +175,7 @@
         if (my !== session) return;
         var denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
         return showError(denied ? "摄像头没有被允许" : "摄像头打不开",
-          denied ? "请在浏览器地址栏里允许使用摄像头，再点“再试一次”。嵌在播客页里时，也可以点“在新窗口打开游戏”。"
+          denied ? "请在浏览器地址栏里允许使用摄像头，再点“再试一次”。嵌在游戏介绍页里时，也可以点“在新窗口打开游戏”。"
                  : "请检查摄像头是否连好、有没有被别的程序占用。也可以用鼠标或手指玩。");
       }
       if (my !== session) { got.getTracks().forEach(function (t) { t.stop(); }); return; }

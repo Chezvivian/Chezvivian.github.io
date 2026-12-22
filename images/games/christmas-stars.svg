@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <filter id="cut" x="-10%" y="-10%" width="120%" height="120%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="7"/>
+    <feFlood flood-color="#fff"/><feComposite in2="SourceAlpha" operator="in" result="x"/>
+    <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/>
+    <feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d9a68"/><stop offset="1" stop-color="#1d6347"/></linearGradient>
+  <path id="star" d="M0-22 6.5-7.5 22-6 10 4.5 13.5 20 0 12-13.500 20-10 4.5-22-6-6.500-7.5Z" stroke="#c98a12" stroke-width="3" stroke-linejoin="round"/>
+</defs>
+<style>
+  .swing { animation: swing 2.6s ease-in-out infinite alternate; transform-box: view-box; }
+  @keyframes swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @media (prefers-reduced-motion: reduce) { .swing { animation: none; } }
+</style>
+<g filter="url(#cut)">
+  <rect x="176" y="326" width="48" height="52" rx="7" fill="#8a5a33"/>
+  <g fill="url(#leaf)" stroke="#17533b" stroke-width="4" stroke-linejoin="round">
+    <path d="M200 176 336 330Q302 344 268 330Q234 350 200 334Q166 350 132 330Q98 344 64 330Z"/>
+    <path d="M200 118 308 256Q280 268 254 256Q227 274 200 260Q173 274 146 256Q120 268 92 256Z"/>
+    <path d="M200 60 278 180Q258 190 239 180Q220 196 200 184Q180 196 161 180Q142 190 122 180Z"/>
+  </g>
+  <g fill="none" stroke="#f3d37a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"><path d="M150 168Q204 190 250 152"/><path d="M122 236Q210 268 282 222"/><path d="M96 306Q196 346 314 292"/></g>
+  <use href="#star" transform="translate(200 52) scale(1.75)" fill="#ffd24a"/>
+  <g class="swing" style="transform-origin:122px 180px"><path d="M122 180v34" stroke="#c98a12" stroke-width="3"/><use href="#star" transform="translate(122 234)" fill="#ffd24a"/></g>
+  <g class="swing" style="transform-origin:308px 256px;animation-delay:-1.3s"><path d="M308 256v30" stroke="#c98a12" stroke-width="3"/><use href="#star" transform="translate(308 306) scale(1.05)" fill="#ffd24a"/></g>
+  <g class="swing" style="transform-origin:278px 180px;animation-delay:-.6s"><path d="M278 180v22" stroke="#c98a12" stroke-width="3"/><use href="#star" transform="translate(278 220) scale(.82)" fill="#ffe58a"/></g>
+  <use href="#star" transform="translate(199 224) rotate(-10) scale(.9)" fill="#ffe58a"/>
+  <use href="#star" transform="translate(166 298) rotate(12) scale(.95)" fill="#ffd24a"/>
+  <g fill="#c8463c"><circle cx="170" cy="160" r="10"/><circle cx="240" cy="232" r="11"/><circle cx="118" cy="304" r="11"/><circle cx="250" cy="308" r="10"/></g>
+  <g fill="#fff" opacity=".75"><circle cx="167" cy="157" r="3"/><circle cx="237" cy="229" r="3"/><circle cx="115" cy="301" r="3"/><circle cx="247" cy="305" r="3"/></g>
+</g>
+</svg>

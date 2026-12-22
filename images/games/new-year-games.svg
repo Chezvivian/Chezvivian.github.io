@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+  <filter id="cut" x="-12%" y="-12%" width="124%" height="124%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/>
+    <feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <g id="bang"><rect x="-11" y="-27" width="22" height="54" rx="5" fill="#b9402f" stroke="#7f251a" stroke-width="3"/><path d="M-10-17H10M-10 17H10" stroke="#f0cc6a" stroke-width="6"/></g>
+  <g id="string">
+    <path d="M0 0V232" stroke="#8a6a2c" stroke-width="5" fill="none"/>
+    <use href="#bang" transform="translate(-15 52) rotate(38)"/><use href="#bang" transform="translate(15 74) rotate(-38)"/>
+    <use href="#bang" transform="translate(-15 108) rotate(38)"/><use href="#bang" transform="translate(15 130) rotate(-38)"/>
+    <use href="#bang" transform="translate(-15 164) rotate(38)"/><use href="#bang" transform="translate(15 186) rotate(-38)"/>
+    <use href="#bang" transform="translate(0 234)"/>
+    <circle r="13" fill="#e0ad3c" stroke="#8a6a2c" stroke-width="3"/>
+  </g>
+</defs>
+<style>
+  .sway { animation: sway 2.2s ease-in-out infinite alternate; }
+  .spark { animation: spark .9s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @keyframes spark { from { opacity: .35; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sway, .spark { animation: none; } }
+</style>
+<g filter="url(#cut)" stroke-linejoin="round" stroke-linecap="round">
+  <g class="sway" style="transform-origin:48px 36px"><use href="#string" transform="translate(48 36)"/></g>
+  <g class="sway" style="transform-origin:352px 36px;animation-delay:-1.1s"><use href="#string" transform="translate(352 36)"/></g>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#8d6426" stroke-width="34"><path d="M162 100C112 44 66 90 88 136C102 166 142 152 130 124"/><path d="M238 100C288 44 334 90 312 136C298 166 258 152 270 124"/></g>
+    <g stroke="#dcae58" stroke-width="24"><path d="M162 100C112 44 66 90 88 136C102 166 142 152 130 124"/><path d="M238 100C288 44 334 90 312 136C298 166 258 152 270 124"/></g>
+    <g stroke="#8d6426" stroke-width="4"><path d="M134 68 128 86M100 76 112 92M80 108 100 112M92 140 108 130M266 68 272 86M300 76 288 92M320 108 300 112M308 140 292 130"/></g>
+  </g>
+  <g fill="#fbf4e6" stroke="#a98d69" stroke-width="4">
+    <path d="M128 172Q86 164 78 196Q108 212 138 196Z"/><path d="M272 172Q314 164 322 196Q292 212 262 196Z"/>
+    <path d="M126 146Q112 118 142 112Q146 84 176 94Q200 70 224 94Q254 84 258 112Q288 118 274 146Q284 208 250 254Q230 282 200 282T150 254Q116 208 126 146Z"/>
+  </g>
+  <g fill="#f0b4a4"><path d="M122 182Q100 178 92 193Q108 200 126 192Z"/><path d="M278 182Q300 178 308 193Q292 200 274 192Z"/></g>
+  <g fill="none" stroke="#c9ae87" stroke-width="3"><path d="M160 118q14-14 28 0q12-16 26 0q14-14 28 0"/></g>
+  <g fill="none" stroke="#3a2a1e" stroke-width="7"><path d="M152 184q16-18 32 0M216 184q16-18 32 0"/></g>
+  <g fill="#ea8b7c" opacity=".6"><ellipse cx="148" cy="212" rx="18" ry="11"/><ellipse cx="252" cy="212" rx="18" ry="11"/></g>
+  <path d="M184 222Q200 214 216 222Q212 236 200 240Q188 236 184 222Z" fill="#a9604f"/>
+  <path d="M200 240v10M180 250q10 12 20 0q10 12 20 0" fill="none" stroke="#7a4a3a" stroke-width="5"/>
+  <path d="M200 132l9 14-9 14-9-14Z" fill="#c2432f"/>
+  <path d="M140 264Q200 298 260 264L268 288Q200 330 132 288Z" fill="#b9402f" stroke="#7f251a" stroke-width="4"/>
+  <g transform="translate(200 334) rotate(45)"><rect x="-39" y="-39" width="78" height="78" rx="6" fill="#b9402f" stroke="#e8c56a" stroke-width="6"/></g>
+  <text x="200" y="353" font-family="KaiTi,STKaiti,'Kaiti SC',serif" font-size="54" font-weight="700" fill="#ffe7a6" text-anchor="middle">&#x798F;</text>
+  <rect x="128" y="10" width="144" height="46" rx="23" fill="#fbf4e6" stroke="#b58a35" stroke-width="4"/>
+  <text x="200" y="43" font-family="KaiTi,STKaiti,'Kaiti SC',serif" font-size="29" font-weight="700" fill="#9c3526" text-anchor="middle">2027 &#x7F8A;&#x5E74;</text>
+</g>
+<g class="spark" stroke="#e0a32c" stroke-width="7" stroke-linecap="round">
+  <path d="M48 320v18M26 312l-12 14M70 312l12 14M352 320v18M330 312l-12 14M374 312l12 14"/>
+</g>
+</svg>

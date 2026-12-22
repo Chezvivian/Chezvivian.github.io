@@ -170,6 +170,9 @@ collections:
   podcasts:
     output: true
     permalink: /:collection/:path/
+  games:
+    output: true
+    permalink: /:collection/:path/
 
 
 # Defaults
@@ -215,6 +218,12 @@ defaults:
       layout: single
       author_profile: true
       comment: true
+  # _games
+  - scope:
+      path: ""
+      type: games
+    values:
+      layout: single
   # _talks
   - scope:
       path: ""

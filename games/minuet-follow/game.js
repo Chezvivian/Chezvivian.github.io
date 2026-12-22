@@ -207,8 +207,8 @@
   }
   act("btnQuit", function () {
     stopAll();
-    try { if (window.top !== window) { window.top.location.href = "/podcasts/"; return; } } catch (e) {}
-    window.location.href = "../"; // 单独打开游戏页时：上一级就是 /podcasts/
+    try { if (window.top !== window) { window.top.location.href = "/games/"; return; } } catch (e) {}
+    window.location.href = "../../games/"; // 单独打开游戏页时回到 Games 栏目
   });
   function act(id, fn) { var b = $(id), last = 0; function h(e) { e.preventDefault(); var n = Date.now(); if (n - last < 400) return; last = n; fn(); } b.addEventListener("pointerup", h); b.addEventListener("click", h); }
   act("btnRestart", function () { stopAll(); start(mode); });

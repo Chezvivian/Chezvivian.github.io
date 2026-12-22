@@ -13,6 +13,9 @@ main:
   - title: "Podcasts"
     url: podcasts/
     
+  - title: "Games"
+    url: games/
+    
   - title: "Class"
     url: class/
 

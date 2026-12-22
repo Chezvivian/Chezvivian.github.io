@@ -6,10 +6,10 @@
 
 摄像头只能在 **HTTPS** 或 **localhost** 下使用。直接双击 `index.html`（`file://`）时浏览器通常会拦住摄像头。
 
-- 线上：https://chezvivian.github.io/podcasts/christmas-stars/
+- 线上：https://chezvivian.github.io/games/christmas-stars/
 - 本地：在本目录运行 `python -m http.server 8000`，再打开 http://localhost:8000/
 
-嵌在播客页的 iframe 里时，iframe 必须带 `allow="camera"`。摄像头被拦时，请用「在新窗口打开游戏」。
+嵌在游戏介绍页的 iframe 里时，iframe 必须带 `allow="camera"`。摄像头被拦时，请用「在新窗口打开游戏」。
 
 姿态模型（MediaPipe Pose Landmarker）的脚本和模型文件从 CDN 下载，之后在浏览器本地推理，不上传画面。首次需要联网。若加载失败，会提示并提供鼠标/手指的备用玩法。
 

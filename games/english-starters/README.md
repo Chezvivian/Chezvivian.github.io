@@ -2,7 +2,7 @@
 
 给幼儿园大班、约 5 岁孩子的英语启蒙网页游戏。话题范围参考 Cambridge English Pre-A1 Starters（词表：<https://www.cambridgeenglish.org/Images/506166-starters-movers-flyers-word-list-2025.pdf>），词汇和句型是原创改编，没有使用官方图片、音频和版式。
 
-公开地址：<https://chezvivian.github.io/podcasts/english-starters/>（Jekyll 入口：`_podcasts/2026-12-21-english-starters.md`）
+公开地址：<https://chezvivian.github.io/games/english-starters/>（Jekyll 入口：`_games/2026-12-21-english-starters.md`）
 
 纯静态：HTML + CSS + JavaScript，无后端，无构建步骤。
 
@@ -74,5 +74,5 @@
 
 ```
 python -m http.server 8000
-# 打开 http://localhost:8000/podcasts/english-starters/
+# 打开 http://localhost:8000/games/english-starters/
 ```
