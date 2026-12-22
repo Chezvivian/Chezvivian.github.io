@@ -171,8 +171,7 @@ collections:
     output: true
     permalink: /:collection/:path/
   games:
-    output: true
-    permalink: /:collection/:path/
+    output: false   # 只用来生成 /games/ 上的按钮，不单独出介绍页
 
 
 # Defaults
@@ -218,12 +217,6 @@ defaults:
       layout: single
       author_profile: true
       comment: true
-  # _games
-  - scope:
-      path: ""
-      type: games
-    values:
-      layout: single
   # _talks
   - scope:
       path: ""

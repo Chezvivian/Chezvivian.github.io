@@ -359,7 +359,7 @@
     h += '<div class="panel"><h3>备份和恢复</h3><p>进度保存在这台电脑的这个浏览器里。想备份或换设备，请导出文件，再在另一台设备登录牛牛后导入。</p>' +
       '<div class="nav"><button class="btn" id="pExport">⬇ 导出进度</button><button class="btn" id="pImport">⬆ 导入进度</button>' +
       '<input type="file" id="pFile" accept=".json,application/json" hidden></div><div id="pMsg" class="small-note"></div>' +
-      (S.storageOk() ? "" : '<p class="warn">这个浏览器不允许保存数据（可能是隐私模式或被 iframe 限制），请用「在新窗口打开游戏」，并记得导出进度。</p>') + "</div>";
+      (S.storageOk() ? "" : '<p class="warn">这个浏览器不允许保存数据（可能是隐私模式），请换普通窗口打开，并记得导出进度。</p>') + "</div>";
     el.innerHTML = h;
     ES.renderGraph($("#kg"), D, function (id) { return S.item(id); }, isDone);
     $("#pExport").onclick = function () {

@@ -2,7 +2,7 @@
 
 给幼儿园大班、约 5 岁孩子的英语启蒙网页游戏。话题范围参考 Cambridge English Pre-A1 Starters（词表：<https://www.cambridgeenglish.org/Images/506166-starters-movers-flyers-word-list-2025.pdf>），词汇和句型是原创改编，没有使用官方图片、音频和版式。
 
-公开地址：<https://chezvivian.github.io/games/english-starters/>（Jekyll 入口：`_games/2026-12-21-english-starters.md`）
+公开地址：<https://chezvivian.github.io/games/english-starters/>（按钮配置：`_games/2026-12-21-english-starters.md`）
 
 纯静态：HTML + CSS + JavaScript，无后端，无构建步骤。
 
@@ -53,7 +53,7 @@
 
 ## 摄像头和麦克风
 
-- 需要 HTTPS 或 localhost（GitHub Pages 满足）。嵌入在博客页里时 iframe 已写 `allow="camera; microphone"`，权限被拦时请用「在新窗口打开游戏」。
+- 需要 HTTPS 或 localhost（GitHub Pages 满足）。从 Games 栏目点图标会在新标签页直接打开。
 - 点「开始」后浏览器会请求权限；摄像头只在小游戏里打开，回到地图就关闭。
 - 姿态识别用 MediaPipe Pose Landmarker，在浏览器本地推理，**首次要联网**从 jsDelivr / Google 存储下载脚本和模型。下载失败或没有摄像头，自动改为点屏幕玩。
 - 画面左右镜像显示。

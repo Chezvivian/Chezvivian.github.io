@@ -9,7 +9,7 @@
 - 线上：https://chezvivian.github.io/games/christmas-stars/
 - 本地：在本目录运行 `python -m http.server 8000`，再打开 http://localhost:8000/
 
-嵌在游戏介绍页的 iframe 里时，iframe 必须带 `allow="camera"`。摄像头被拦时，请用「在新窗口打开游戏」。
+从 Games 栏目点图标会在新标签页直接打开。如果另外用 iframe 嵌入，需要带 `allow="camera"`。
 
 姿态模型（MediaPipe Pose Landmarker）的脚本和模型文件从 CDN 下载，之后在浏览器本地推理，不上传画面。首次需要联网。若加载失败，会提示并提供鼠标/手指的备用玩法。
 

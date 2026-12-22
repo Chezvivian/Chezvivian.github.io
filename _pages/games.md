@@ -9,10 +9,10 @@ author_profile: true
   加一个新游戏，不用改这个页面：
   1. 游戏本体放到 games/游戏名/index.html
   2. 抠图形状的按钮图放到 images/games/游戏名.svg（透明背景）
-  3. 在 _games/ 新建 日期-游戏名.md，写好 title、order、icon、blurb
+  3. 在 _games/ 新建 日期-游戏名.md，写好 title、order、icon、blurb、play
 -->
 
-<p>动起来玩一玩。点一个图形就能进入游戏。</p>
+<p>动起来玩一玩。点一个图形，游戏会在新标签页打开。</p>
 
 <style>
   .game-shapes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2em 3em; max-width: 620px; list-style: none; margin: 1.5em auto 2em; padding: 0; }
@@ -38,7 +38,7 @@ author_profile: true
 <ul class="game-shapes">
 {% for game in games %}
   <li>
-    <a class="game-shape" href="{{ game.url | relative_url }}">
+    <a class="game-shape" href="{{ game.play | relative_url }}" target="_blank" rel="noopener">
       <img src="{{ game.icon | relative_url }}" alt="">
       <strong>{{ game.title }}</strong>
       <span>{{ game.blurb }}</span>
