@@ -125,6 +125,8 @@ a.chip:hover, button.chip:hover { background: #fff; }
 .side.left { left: 12px; }
 .side.right { right: 12px; }
 .side:hover { translate: 0 -52%; }
+.side.up { top: 34%; }
+.side.down { top: 66%; }
 
 /* ---------- 福气值与羊宝宝 ---------- */
 .fortune { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; font-size: clamp(17px, 2.3vmin, 21px); margin-top: 8px; font-variant-numeric: tabular-nums; }
@@ -147,6 +149,9 @@ a.chip:hover, button.chip:hover { background: #fff; }
   #muteBtn { margin-left: auto; }
   .side { top: auto; bottom: 14px; translate: none; min-height: 72px; min-width: 40%; }
   .side:hover { translate: 0 -2px; }
+  .side.up, .side.down { top: auto; min-width: 0; width: 31%; }
+  .side.down { left: 34.5%; }
+  .side.up ~ .side.right { min-width: 0; width: 31%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
