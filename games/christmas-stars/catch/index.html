@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞接星星 · 圣诞小游戏</title>
+<link rel="icon" href="../assets/icons/catch.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- 背景：原创圣诞树 -->
+  <svg id="tree" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1f8a4c"/>
+      </linearGradient>
+    </defs>
+    <rect x="45" y="80" width="10" height="14" rx="1.5" fill="#8a5a33"/>
+    <polygon points="50,44 80,82 20,82" fill="url(#g1)"/>
+    <polygon points="50,28 74,62 26,62" fill="url(#g1)" stroke="#1a7a40" stroke-width=".3"/>
+    <polygon points="50,12 68,42 32,42" fill="url(#g1)" stroke="#1a7a40" stroke-width=".3"/>
+    <polygon points="50,3 51.9,8.8 58,8.8 53,12.4 54.9,18.2 50,14.6 45.1,18.2 47,12.4 42,8.8 48.1,8.8" fill="#ffd23f"/>
+    <g>
+      <circle cx="44" cy="30" r="1.8" fill="#ff5a5f"/><circle cx="56" cy="36" r="1.8" fill="#4da6ff"/>
+      <circle cx="40" cy="52" r="2" fill="#ffd23f"/><circle cx="58" cy="54" r="2" fill="#ff5a5f"/>
+      <circle cx="50" cy="46" r="1.8" fill="#fff"/><circle cx="33" cy="74" r="2.2" fill="#4da6ff"/>
+      <circle cx="47" cy="68" r="2" fill="#ff5a5f"/><circle cx="64" cy="72" r="2.2" fill="#ffd23f"/>
+      <circle cx="54" cy="78" r="1.8" fill="#fff"/><circle cx="26" cy="80" r="1.6" fill="#ff5a5f"/>
+      <circle cx="74" cy="80" r="1.6" fill="#4da6ff"/><circle cx="50" cy="24" r="1.4" fill="#ffd23f"/>
+    </g>
+    <ellipse cx="50" cy="96" rx="60" ry="8" fill="#fff"/>
+  </svg>
+
+  <a id="back" href="../">← 返回圣诞小游戏</a>
+
+  <video id="video" playsinline muted></video>
+  <canvas id="canvas"></canvas>
+
+  <!-- 游戏中的顶部信息 -->
+  <div id="hud" hidden>
+    <div id="score">⭐ <span id="scoreNum">0</span> <span class="gifts">🎁 <span id="giftNum">0</span></span></div>
+    <div id="hudRight"><span id="timeLeft"></span><button id="muteBtn" type="button" aria-label="音乐开关">🔊</button><button id="endBtn" type="button">结束</button></div>
+  </div>
+  <div id="banner" hidden></div>
+
+  <!-- 开始页 -->
+  <section class="panel" id="startPanel">
+    <h1>🎄 圣诞接星星</h1>
+    <p>站在摄像头前，用<b>两只手</b>去接天上掉下来的星星，装满玻璃罐！<b>大金星</b>算 3 分，<b>要躲开雪花</b>，碰到会扣分。得分越多，圣诞树上挂的礼物越多！</p>
+    <button class="big" id="startBtn" type="button">开始</button>
+    <p class="small">画面只在你的电脑里处理，不会上传。</p>
+  </section>
+
+  <!-- 提示页（摄像头问题等） -->
+  <section class="panel" id="msgPanel" hidden>
+    <h2 id="msgTitle"></h2>
+    <p id="msgText"></p>
+    <button class="big" id="altBtn" type="button">用鼠标或手指玩</button>
+    <button class="ghost" id="retryBtn" type="button">再试一次摄像头</button>
+  </section>
+
+  <!-- 不挡操作的提示，自己淡出 -->
+  <div id="toast"></div>
+
+  <!-- 结果 -->
+  <section class="panel" id="endPanel" hidden>
+    <h2>时间到！</h2>
+    <p class="result">你接到了 <b id="finalScore">0</b> 颗星星</p>
+    <p id="finalTier"></p>
+    <button class="big" id="againBtn" type="button">再玩一次</button>
+    <button class="ghost" id="saveBtn" type="button">下载纪念图</button>
+    <a class="ghost" href="../">返回圣诞小游戏</a>
+  </section>
+</div>
+<script src="../../new-year-games/shared/download.js"></script>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

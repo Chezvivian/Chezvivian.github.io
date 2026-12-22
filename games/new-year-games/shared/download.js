@@ -48,14 +48,15 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
 
-  // works: [{ name, blob: Promise<Blob> }]
-  NY.downloadWorks = async function (works) {
+  // works: [{ name, blob: Promise<Blob> }]；label：文件名开头
+  NY.downloadWorks = async function (works, label) {
+    label = label || "窗花";
     if (!works.length) return;
     var files = await Promise.all(works.map(async function (w, i) {
-      return { name: "窗花-" + String(i + 1).padStart(2, "0") + "-" + w.name + ".png", blob: await w.blob };
+      return { name: label + "-" + String(i + 1).padStart(2, "0") + "-" + w.name + ".png", blob: await w.blob };
     }));
     if (files.length === 1) return save(files[0].blob, files[0].name);
     for (var i = 0; i < files.length; i++) files[i].data = new Uint8Array(await files[i].blob.arrayBuffer());
-    save(zip(files), "新年窗花-" + files.length + "张.zip");
+    save(zip(files), (label === "窗花" ? "新年窗花" : label) + "-" + files.length + "张.zip");
   };
 })();

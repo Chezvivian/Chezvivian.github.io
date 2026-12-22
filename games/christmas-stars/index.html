@@ -3,72 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>圣诞接星星</title>
-<link rel="stylesheet" href="style.css">
+<title>圣诞小游戏</title>
+<meta name="description" content="全家一起玩的圣诞小游戏：接星星、装扮圣诞树、姜饼屋小厨房、降临节日历。">
+<link rel="icon" href="assets/icons/tree.svg">
+<link rel="stylesheet" href="../new-year-games/shared/theme.css">
+<link rel="stylesheet" href="shared/xmas.css">
+<style>
+  body { min-height: 100%; height: auto; background: linear-gradient(#172545, #3a5a88) fixed; color: #fffaf1; }
+  .hall { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(64px, 9vh, 96px) 16px 40px; overflow: hidden; }
+  .garland { position: absolute; top: 0; left: 0; width: 100%; height: 70px; pointer-events: none; }
+  .garland circle { animation: blink 1.8s ease-in-out infinite alternate; }
+  .garland circle:nth-of-type(2n) { animation-delay: -.9s; }
+  .snow { position: fixed; inset: 0; pointer-events: none; background-image: radial-gradient(3px 3px at 20px 30px, #fff, transparent 70%), radial-gradient(2px 2px at 140px 90px, #fff, transparent 70%), radial-gradient(2.5px 2.5px at 80px 170px, #fff, transparent 70%); background-size: 200px 220px; opacity: .6; animation: fall 14s linear infinite; }
+  @keyframes fall { to { background-position: 40px 220px; } }
+  @keyframes blink { from { opacity: .45; } }
+  header { position: relative; text-align: center; margin-bottom: clamp(14px, 3vh, 32px); }
+  h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(46px, 8vw, 86px); line-height: 1.15; color: #ffe9a8; }
+  header p { font-size: clamp(18px, 2.3vw, 24px); }
+  nav { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 30px); width: 100%; max-width: 640px; }
+  .present { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #fffaf1; text-align: center; }
+  .present img { width: min(100%, 250px); aspect-ratio: 1; filter: drop-shadow(0 8px 10px rgba(5, 10, 28, .45)); transition: transform .25s cubic-bezier(.16,1,.3,1); }
+  .present:hover img, .present:focus-visible img { transform: translateY(-8px) rotate(-2deg) scale(1.05); }
+  .present strong { font-family: var(--brush); font-weight: 400; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.25; }
+  .present span { font-size: clamp(15px, 1.7vw, 18px); color: #d7e2f5; }
+  .note { position: relative; margin-top: clamp(20px, 4vh, 36px); font-size: 16px; text-align: center; line-height: 1.8; color: #d7e2f5; max-width: 34em; }
+  @media (min-width: 1100px) { nav { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1200px; } }
+  @media (prefers-reduced-motion: reduce) { .snow, .garland circle { animation: none; } .present img { transition: none; } }
+</style>
 </head>
 <body>
-<div id="stage">
-  <!-- 背景：原创圣诞树 -->
-  <svg id="tree" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <defs>
-      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3fbf6a"/><stop offset="1" stop-color="#1f8a4c"/>
-      </linearGradient>
-    </defs>
-    <rect x="45" y="80" width="10" height="14" rx="1.5" fill="#8a5a33"/>
-    <polygon points="50,44 80,82 20,82" fill="url(#g1)"/>
-    <polygon points="50,28 74,62 26,62" fill="url(#g1)" stroke="#1a7a40" stroke-width=".3"/>
-    <polygon points="50,12 68,42 32,42" fill="url(#g1)" stroke="#1a7a40" stroke-width=".3"/>
-    <polygon points="50,3 51.9,8.8 58,8.8 53,12.4 54.9,18.2 50,14.6 45.1,18.2 47,12.4 42,8.8 48.1,8.8" fill="#ffd23f"/>
-    <g>
-      <circle cx="44" cy="30" r="1.8" fill="#ff5a5f"/><circle cx="56" cy="36" r="1.8" fill="#4da6ff"/>
-      <circle cx="40" cy="52" r="2" fill="#ffd23f"/><circle cx="58" cy="54" r="2" fill="#ff5a5f"/>
-      <circle cx="50" cy="46" r="1.8" fill="#fff"/><circle cx="33" cy="74" r="2.2" fill="#4da6ff"/>
-      <circle cx="47" cy="68" r="2" fill="#ff5a5f"/><circle cx="64" cy="72" r="2.2" fill="#ffd23f"/>
-      <circle cx="54" cy="78" r="1.8" fill="#fff"/><circle cx="26" cy="80" r="1.6" fill="#ff5a5f"/>
-      <circle cx="74" cy="80" r="1.6" fill="#4da6ff"/><circle cx="50" cy="24" r="1.4" fill="#ffd23f"/>
-    </g>
-    <ellipse cx="50" cy="96" rx="60" ry="8" fill="#fff"/>
+<div class="snow" aria-hidden="true"></div>
+<main class="hall">
+  <svg class="garland" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 6Q125 76 250 6T500 6T750 6T1000 6" fill="none" stroke="#2f8a5c" stroke-width="10"/>
+    <g fill="#ffd77a"><circle cx="62" cy="32" r="8"/><circle cx="187" cy="32" r="8"/><circle cx="312" cy="32" r="8"/><circle cx="437" cy="32" r="8"/><circle cx="562" cy="32" r="8"/><circle cx="687" cy="32" r="8"/><circle cx="812" cy="32" r="8"/><circle cx="937" cy="32" r="8"/></g>
+    <g fill="#ff8f7a"><circle cx="125" cy="42" r="8"/><circle cx="375" cy="42" r="8"/><circle cx="625" cy="42" r="8"/><circle cx="875" cy="42" r="8"/></g>
   </svg>
-
-  <video id="video" playsinline muted></video>
-  <canvas id="canvas"></canvas>
-
-  <!-- 游戏中的顶部信息 -->
-  <div id="hud" hidden>
-    <div id="score">⭐ <span id="scoreNum">0</span> <span class="gifts">🎁 <span id="giftNum">0</span></span></div>
-    <div id="hudRight"><span id="timeLeft"></span><button id="muteBtn" type="button" aria-label="音乐开关">🔊</button><button id="endBtn" type="button">结束</button></div>
-  </div>
-  <div id="banner" hidden></div>
-
-  <!-- 开始页 -->
-  <section class="panel" id="startPanel">
-    <h1>🎄 圣诞接星星</h1>
-    <p>站在摄像头前，用<b>两只手</b>去接天上掉下来的星星，装满玻璃罐！<b>大金星</b>算 3 分，<b>要躲开雪花</b>，碰到会扣分。得分越多，圣诞树上挂的礼物越多！</p>
-    <button class="big" id="startBtn" type="button">开始</button>
-    <p class="small">画面只在你的电脑里处理，不会上传。</p>
-  </section>
-
-  <!-- 提示页（摄像头问题等） -->
-  <section class="panel" id="msgPanel" hidden>
-    <h2 id="msgTitle"></h2>
-    <p id="msgText"></p>
-    <button class="big" id="altBtn" type="button">用鼠标或手指玩</button>
-    <button class="ghost" id="retryBtn" type="button">再试一次摄像头</button>
-  </section>
-
-  <!-- 不挡操作的提示，自己淡出 -->
-  <div id="toast"></div>
-
-  <!-- 结果 -->
-  <section class="panel" id="endPanel" hidden>
-    <h2>时间到！</h2>
-    <p class="result">你接到了 <b id="finalScore">0</b> 颗星星</p>
-    <p id="finalTier"></p>
-    <button class="big" id="againBtn" type="button">再玩一次</button>
-  </section>
-</div>
-<script src="config.js"></script>
-<script src="game.js"></script>
+  <header>
+    <h1>圣诞小游戏</h1>
+    <p>全家一起过圣诞，点一个就能玩</p>
+  </header>
+  <nav aria-label="选择游戏">
+    <a class="present" href="catch/"><img src="assets/icons/catch.svg" alt=""><strong>圣诞接星星</strong><span>伸手接星星</span></a>
+    <a class="present" href="tree/"><img src="assets/icons/tree.svg" alt=""><strong>装扮圣诞树</strong><span>挂装饰、绕彩灯</span></a>
+    <a class="present" href="gingerbread/"><img src="assets/icons/gingerbread.svg" alt=""><strong>姜饼屋小厨房</strong><span>揉面、烤饼干、盖小屋</span></a>
+    <a class="present" href="calendar/"><img src="assets/icons/calendar.svg" alt=""><strong>降临节日历</strong><span>每天开一个惊喜</span></a>
+  </nav>
+  <p class="note">每个游戏玩完都能下载成品图片。<br>画面只在本机处理；摄像头用不了时，用鼠标或手指也能玩。</p>
+</main>
 </body>
 </html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>.f{animation:f 2.4s ease-in-out infinite alternate}.b{animation-delay:-1.2s}@keyframes f{from{transform:translateY(-6px)}to{transform:translateY(8px)}}@media (prefers-reduced-motion:reduce){.f{animation:none}}</style>
+<defs><path id="s" d="M0-22 6.500-7.5 22-6 10 4.500 13.500 20 0 12-13.500 20-10 4.500-22-6-6.500-7.5Z" stroke="#c98a12" stroke-width="3" stroke-linejoin="round"/></defs>
+<circle cx="100" cy="100" r="92" fill="#fffaf1"/><circle cx="100" cy="100" r="82" fill="#243862"/>
+<g class="f"><use href="#s" transform="translate(66 58) scale(1.1)" fill="#ffd23f"/><use href="#s" transform="translate(146 76) scale(.75)" fill="#ffe58a"/></g>
+<g class="f b"><use href="#s" transform="translate(116 46) scale(.8)" fill="#ffe58a"/><use href="#s" transform="translate(52 108) scale(.6)" fill="#ffd23f"/></g>
+<path d="M62 124Q62 104 80 108H120Q138 104 138 124V158Q138 172 122 172H78Q62 172 62 158Z" fill="#cfeaff" fill-opacity=".45" stroke="#fff" stroke-width="5"/>
+<rect x="70" y="100" width="60" height="12" rx="5" fill="#c9443d"/>
+<use href="#s" transform="translate(86 150) scale(.7)" fill="#ffd23f"/><use href="#s" transform="translate(115 154) scale(.62)" fill="#ffd23f"/><use href="#s" transform="translate(101 130) scale(.55)" fill="#ffe58a"/>
+</svg>

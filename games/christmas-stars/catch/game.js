@@ -321,6 +321,37 @@
       ? "🎁 圣诞树上挂了 " + hung.length + " 个礼物（最高第 " + (topTier + 1) + " 档：" + CFG.rewardTiers[topTier].title + "）"
       : "再得 " + Math.max(1, CFG.rewardTiers[0].score - score) + " 分就能拿到第一份礼物，加油！";
     showPanel("endPanel");
+    keepCard(score, hung.slice());
+  }
+
+  // ---------- 纪念图：圣诞树、挂上的礼物和这一局的成绩 ----------
+  var works = [];
+  function keepCard(points, gifts) {
+    var svg = $("tree").cloneNode(true);
+    svg.setAttribute("width", "1000"); svg.setAttribute("height", "1000"); svg.removeAttribute("id");
+    var url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    works.push({ name: "圣诞接星星", blob: new Promise(function (done) {
+      var img = new Image();
+      img.onload = function () {
+        var cv = document.createElement("canvas"); cv.width = 1200; cv.height = 1500;
+        var c = cv.getContext("2d"), bg = c.createLinearGradient(0, 0, 0, 1500);
+        bg.addColorStop(0, "#14224a"); bg.addColorStop(1, "#3c5a92"); c.fillStyle = bg; c.fillRect(0, 0, 1200, 1500);
+        c.fillStyle = "rgba(255,255,255,.75)";
+        for (var i = 0; i < 90; i++) { c.beginPath(); c.arc((i * 347) % 1200, (i * 211) % 1300, 2 + i % 4, 0, 6.283); c.fill(); }
+        var left = 100, top = 260, u = 10;
+        c.fillStyle = "#fff"; c.beginPath(); c.ellipse(600, top + 96 * u, 720, 7 * u, 0, 0, 6.283); c.fill();
+        c.drawImage(img, left, top, 100 * u, 100 * u);
+        gifts.forEach(function (h) { if (h.img.complete && h.img.naturalWidth) c.drawImage(h.img, left + h.sx * u - 55, top + h.sy * u - 65, 110, 110); });
+        c.textAlign = "center"; c.fillStyle = "#ffe9a8"; c.font = "bold 90px 'YouYuan','PingFang SC','Microsoft YaHei',sans-serif";
+        c.fillText("圣诞快乐", 600, 150);
+        c.fillStyle = "#fff"; c.font = "46px 'YouYuan','PingFang SC','Microsoft YaHei',sans-serif";
+        c.fillText("接到 " + points + " 颗星星 · 挂上 " + gifts.length + " 个礼物", 600, 1362);
+        c.fillText(new Date().getFullYear() + " 年圣诞节", 600, 1432);
+        cv.toBlob(done, "image/png");
+      };
+      img.src = url;
+    }) });
+    $("saveBtn").textContent = works.length > 1 ? "下载全部 " + works.length + " 张纪念图" : "下载纪念图";
   }
 
   function checkReward() {
@@ -647,6 +678,7 @@
     if (mode === "camera") { state = "waiting"; readyFrames = 0; showPanel(null); banner("请让两只手都出现在画面里"); }
     else begin();
   });
+  $("saveBtn").addEventListener("click", function () { NY.downloadWorks(works, "圣诞接星星"); });
   $("endBtn").addEventListener("click", endGame);
   $("muteBtn").addEventListener("click", function () {
     muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var NY = window.NY = window.NY || {};
-  var ac = null, out = null, noise = null, timer = null, nextT = 0, step = 0, muted = false;
+  var ac = null, out = null, noise = null, timer = null, nextT = 0, step = 0, muted = false, custom = null;
   // 宫商角徵羽（C 大调五声）
   var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
   // 原创八小节小调，0 表示休止；数字是 PENTA 下标 + 1
@@ -80,6 +80,17 @@
       if (timer) { clearInterval(timer); timer = null; }
       if (!on || !ac) return;
       step = 0; nextT = ac.currentTime + 0.15;
+      if (custom) {
+        timer = setInterval(function () {
+          if (ac.currentTime > nextT + 1) nextT = ac.currentTime + 0.05;
+          while (nextT < ac.currentTime + 0.3) {
+            var note = custom.notes[step % custom.notes.length], at = nextT - ac.currentTime;
+            if (note[0]) { tone(note[0], at, note[1] * custom.beat * 1.3, "triangle", 0.07); tone(note[0] * 2, at, 0.25, "sine", 0.03); }
+            nextT += note[1] * custom.beat; step++;
+          }
+        }, 80);
+        return;
+      }
       var beat = 60 / 112 / 2;
       timer = setInterval(function () {
         if (ac.currentTime > nextT + 1) nextT = ac.currentTime + 0.05;
@@ -91,6 +102,8 @@
         }
       }, 80);
     },
+    // notes: [[频率, 拍数]]，换成别的曲子
+    setTune: function (notes, bpm) { custom = { notes: notes, beat: 60 / bpm }; },
     setMuted: function (m) { muted = m; if (out) out.gain.value = m ? 0 : 1; },
     isMuted: function () { return muted; }
   };

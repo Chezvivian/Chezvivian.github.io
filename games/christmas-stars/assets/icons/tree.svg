@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>.l{animation:l 1.2s ease-in-out infinite alternate}.b{animation-delay:-.6s}@keyframes l{from{opacity:.3}}@media (prefers-reduced-motion:reduce){.l{animation:none}}</style>
+<circle cx="100" cy="100" r="92" fill="#fffaf1"/><circle cx="100" cy="100" r="82" fill="#8a2f3a"/>
+<rect x="90" y="142" width="20" height="24" rx="3" fill="#8a5a33"/>
+<g fill="#2f9a6a" stroke="#17533b" stroke-width="3" stroke-linejoin="round"><path d="M100 80 156 152Q128 160 100 150Q72 160 44 152Z"/><path d="M100 56 142 118Q120 126 100 116Q80 126 58 118Z"/><path d="M100 36 128 84Q114 90 100 82Q86 90 72 84Z"/></g>
+<path d="M82 74Q102 86 118 72M68 108Q104 128 132 102M56 140Q106 162 144 136" fill="none" stroke="#f3d37a" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>
+<g class="l"><circle cx="88" cy="70" r="6" fill="#ff8a75"/><circle cx="118" cy="106" r="7" fill="#ffd23f"/><circle cx="72" cy="140" r="7" fill="#9fd4ff"/></g>
+<g class="l b"><circle cx="86" cy="104" r="7" fill="#9fd4ff"/><circle cx="108" cy="138" r="7" fill="#ffc2d4"/><circle cx="136" cy="140" r="6" fill="#ff8a75"/></g>
+<path d="M100 14 106 28 121 30 110 40 113 55 100 47 87 55 90 40 79 30 94 28Z" fill="#ffd23f" stroke="#c98a12" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(46 160)"><rect x="-16" y="-10" width="32" height="24" rx="2" fill="#3b7fb5"/><rect x="-4" y="-10" width="8" height="24" fill="#ffd23f"/></g>
+</svg>

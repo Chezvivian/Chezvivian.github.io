@@ -6,7 +6,7 @@
 
 摄像头只能在 **HTTPS** 或 **localhost** 下使用。直接双击 `index.html`（`file://`）时浏览器通常会拦住摄像头。
 
-- 线上：https://chezvivian.github.io/games/christmas-stars/
+- 线上：https://chezvivian.github.io/games/christmas-stars/catch/
 - 本地：在本目录运行 `python -m http.server 8000`，再打开 http://localhost:8000/
 
 从 Games 栏目点图标会在新标签页直接打开。如果另外用 iframe 嵌入，需要带 `allow="camera"`。

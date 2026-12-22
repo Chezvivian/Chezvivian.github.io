@@ -76,12 +76,13 @@
     '<path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/><path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';
 
   NY.run = function (game) {
+    var cfg = NY.config || {}, back = cfg.backLabel || "返回新年小游戏";
     document.body.className = "play";
     var stage = document.createElement("div");
     stage.id = "stage";
-    stage.innerHTML = SCENERY +
+    stage.innerHTML = (cfg.scenery !== undefined ? cfg.scenery : SCENERY) +
       '<video id="video" playsinline muted></video><div id="wash"></div><canvas id="canvas"></canvas>' +
-      '<div id="top"><a class="chip" id="back" href="../">← 返回新年小游戏</a><div class="chip" id="hud" hidden></div>' +
+      '<div id="top"><a class="chip" id="back" href="../">← ' + back + '</a><div class="chip" id="hud" hidden></div>' +
       '<button class="chip" id="muteBtn" type="button" aria-label="声音开关" style="margin-left:auto">' + SPEAKER + '</button></div>' +
       '<div id="banner" hidden></div><div id="toast" role="status"></div>' +
       '<button class="chip" id="skip" type="button" hidden>摄像头不方便？用鼠标或手指玩</button>' +
@@ -94,7 +95,7 @@
       '<button class="btn" id="retryBtn" type="button">再试一次摄像头</button></div></section>' +
       '<section class="panel sheet' + (game.endTop ? " top" : "") + '" id="endPanel" hidden><h2 id="endTitle"></h2><p id="endText"></p><div id="endFortune"></div><div class="row">' +
       '<button class="btn main" id="againBtn" type="button" data-dwell>' + (game.againLabel || "再玩一次") + "</button>" +
-      '<a class="btn" href="../">返回新年小游戏</a></div></section>';
+      '<a class="btn" href="../">' + back + '</a></div></section>';
     document.body.appendChild(stage);
 
     var $ = function (id) { return document.getElementById(id); };
@@ -119,8 +120,7 @@
         state = "done"; finishedAt = api.clock;
         $("endTitle").textContent = title; $("endText").textContent = text;
         var gained = 10 + Math.max(0, Math.min(5, Math.round(bonus || 0)));
-        NY.fortune.add(gained);
-        $("endFortune").innerHTML = NY.fortune.meter(gained);
+        if (cfg.fortune !== false) { NY.fortune.add(gained); $("endFortune").innerHTML = NY.fortune.meter(gained); }
         showPanel("endPanel");
         NY.audio.music(false);
       },
@@ -354,7 +354,7 @@
       var dt = Math.max(0.001, Math.min(0.05, (nowMs - last) / 1000)); last = nowMs; api.clock += dt;
       readInput(dt);
       api.taps = taps.splice(0);
-      if (mode === "camera" && api.hands.length) NY.fortune.follow(api.hands[0].x, api.hands[0].y);
+      if (cfg.fortune !== false && mode === "camera" && api.hands.length) NY.fortune.follow(api.hands[0].x, api.hands[0].y);
       if (state === "waiting") {
         if (api.hands.length) readyTime += dt; else readyTime = Math.max(0, readyTime - dt * 2);
         if (readyTime > 0.7) { state = "countdown"; countdown = 3; lastCount = 4; }
@@ -396,7 +396,7 @@
     window.addEventListener("pagehide", function () { session++; stopCamera(); NY.audio.music(false); });
     window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
 
-    NY.fortune.start($("top"));
+    if (cfg.fortune !== false) NY.fortune.start($("top"));
     if (game.init) game.init(api);
     resize();
     if (game.prepare) game.prepare(api);

@@ -1,0 +1,29 @@
+/* 圣诞小游戏：冬夜、暖灯、松绿。盖在通用外壳样式上面 */
+@font-face {
+  font-family: "XmasCute";
+  src: url("../assets/fonts/cute-subset.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --paper: #1f2f52;
+  --paper-hi: #fffaf1;
+  --ink: #2b2a3a;
+  --ink-soft: #5d5b6e;
+  --wood: #2f6e52;
+  --wood-dk: #1f4d39;
+  --cinnabar: #b8413c;
+  --gold: #d9a441;
+  --gold-hi: #ffd77a;
+  --teal: #3b7fb5;
+  --brush: "XmasCute", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --body: "XmasCute", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --grain: none;
+}
+body { background: #1f2f52; }
+body.play { background: linear-gradient(#1b2a4a, #34507a); }
+.chip, .btn { color: var(--ink); box-shadow: 0 5px 14px rgba(8, 14, 34, .38); }
+.btn { background: #fff4df; }
+.btn.main { background: var(--cinnabar); border-color: #8a2c29; color: #fff6e4; }
+.panel, .album { background: var(--paper-hi); }
+#wash { background: radial-gradient(ellipse at 50% 45%, rgba(27, 42, 74, .18) 35%, rgba(20, 30, 58, .66) 100%); }
+#video { filter: saturate(.9) brightness(1.02); }

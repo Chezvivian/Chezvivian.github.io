@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>.g{animation:g 1.6s ease-in-out infinite alternate}@keyframes g{from{transform:translateY(3px)}to{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){.g{animation:none}}</style>
+<circle cx="100" cy="100" r="92" fill="#fffaf1"/><circle cx="100" cy="100" r="82" fill="#2f6e52"/>
+<g stroke="#ffe7a8" stroke-width="3">
+<rect x="46" y="52" width="32" height="32" rx="6" fill="#b8413c"/><rect x="84" y="52" width="32" height="32" rx="6" fill="#c98a2c"/><rect x="122" y="52" width="32" height="32" rx="6" fill="#3b6fa0"/>
+<rect x="46" y="90" width="32" height="32" rx="6" fill="#3b6fa0"/><rect x="84" y="90" width="32" height="32" rx="6" fill="#fff4df"/><rect x="122" y="90" width="32" height="32" rx="6" fill="#b8413c"/>
+<rect x="46" y="128" width="32" height="32" rx="6" fill="#c98a2c"/><rect x="84" y="128" width="32" height="32" rx="6" fill="#b8413c"/><rect x="122" y="128" width="32" height="32" rx="6" fill="#c98a2c"/>
+</g>
+<g fill="#fff"><circle cx="70" cy="70" r="3"/><circle cx="108" cy="70" r="3"/><circle cx="146" cy="70" r="3"/><circle cx="70" cy="108" r="3"/><circle cx="146" cy="108" r="3"/><circle cx="70" cy="146" r="3"/><circle cx="108" cy="146" r="3"/><circle cx="146" cy="146" r="3"/></g>
+<g class="g"><rect x="86" y="92" width="28" height="22" rx="2" fill="#e0524b"/><rect x="97" y="92" width="6" height="22" fill="#ffd23f"/><ellipse cx="93" cy="90" rx="7" ry="5" fill="#ffd23f"/><ellipse cx="107" cy="90" rx="7" ry="5" fill="#ffd23f"/></g>
+<path d="M100 22 105 33 117 34 108 42 111 54 100 48 89 54 92 42 83 34 95 33Z" fill="#ffd23f" stroke="#c98a12" stroke-width="3" stroke-linejoin="round"/>
+</svg>

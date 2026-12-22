@@ -32,3 +32,7 @@ button.ghost { display: block; margin: 10px auto 0; font-size: 16px; padding: .4
 #toast { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); max-width: 92%; text-align: center; font-weight: 800; font-size: clamp(20px, 5vmin, 38px); color: #fff; background: rgba(192,57,43,.8); padding: .3em .9em; border-radius: 99px; text-shadow: 0 2px 4px rgba(0,0,0,.4); pointer-events: none; opacity: 0; }
 #toast.show { animation: toastFade 2.6s ease-out forwards; }
 @keyframes toastFade { 0% { opacity: 0; transform: translateX(-50%) scale(.7); } 10% { opacity: 1; transform: translateX(-50%) scale(1.08); } 18% { transform: translateX(-50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 返回合集 */
+#back { position: absolute; left: 10px; bottom: 10px; z-index: 6; background: #fffaf1; color: #1f3a5f; border-radius: 999px; padding: 8px 16px; font-weight: 700; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+#endPanel a.ghost { display: inline-block; text-decoration: none; }
