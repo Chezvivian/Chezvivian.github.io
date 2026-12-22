@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新年小游戏</title>
+<link rel="icon" href="assets/icons/yuanbao.svg">
+<meta name="description" content="全家一起玩的新年体感小游戏：接元宝、堆雪人、舞狮、贴春联、剪窗花。">
+<link rel="stylesheet" href="shared/theme.css">
+<style>
+  body { min-height: 100%; height: auto; }
+  .hall { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(20px, 4vh, 48px) 16px; overflow: hidden; }
+  .hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 40vh; pointer-events: none; }
+  .lantern { position: absolute; top: 0; width: clamp(44px, 8vw, 108px); transform-origin: 50% 0; animation: sway 5s ease-in-out infinite alternate; pointer-events: none; }
+  .lantern.l { left: 3%; }
+  .lantern.r { right: 3%; animation-delay: -2.5s; }
+  @keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+  header { position: relative; text-align: center; margin-bottom: clamp(16px, 4vh, 40px); }
+  h1 { font-family: var(--brush); font-weight: 400; font-size: clamp(52px, 9vw, 96px); line-height: 1.1; color: var(--ink); text-wrap: balance; }
+  header p { font-size: clamp(19px, 2.4vw, 26px); color: var(--ink-soft); margin-top: 4px; }
+
+  /* 五幅挂轴 */
+  nav { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(12px, 2vw, 26px); width: 100%; max-width: 860px; }
+  .scroll {
+    grid-column: span 2; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none; color: var(--ink); min-height: clamp(200px, 30vh, 300px); padding: 26px 10px 22px;
+    background: var(--paper-hi) var(--grain); border: solid var(--mount); border-width: 14px 7px;
+    box-shadow: 0 10px 22px rgba(74,47,29,.24); transition: translate .25s cubic-bezier(.16,1,.3,1), box-shadow .25s;
+  }
+  .scroll:nth-child(4) { grid-column: 2 / span 2; }
+  /* 轴杆 */
+  .scroll::before, .scroll::after { content: ""; position: absolute; left: -16px; right: -16px; height: 10px; border-radius: 6px; background: linear-gradient(#8a5c37, var(--wood-dk)); }
+  .scroll::before { top: -19px; }
+  .scroll::after { bottom: -19px; }
+  .scroll:hover, .scroll:focus-visible { translate: 0 -6px; box-shadow: 0 20px 34px rgba(74,47,29,.3); }
+  .scroll:active { translate: 0 -1px; }
+  .scroll img { width: min(82%, 180px); height: auto; aspect-ratio: 8 / 7; }
+  .scroll strong { font-family: var(--brush); font-weight: 400; font-size: clamp(36px, 4.6vw, 52px); line-height: 1.15; white-space: nowrap; }
+  .scroll span { font-size: clamp(16px, 1.8vw, 20px); color: var(--ink-soft); text-align: center; }
+  nav > .scroll { margin: 8px 8px; }
+  .note { position: relative; margin-top: clamp(20px, 4vh, 40px); font-size: clamp(16px, 2vw, 20px); text-align: center; line-height: 1.7; max-width: 36em; background: rgba(251,248,239,.85); padding: 8px 18px; border-radius: 12px; }
+
+  @media (min-width: 1100px) {
+    nav { grid-template-columns: repeat(5, 1fr); max-width: 1400px; }
+    .scroll, .scroll:nth-child(4) { grid-column: auto; min-height: clamp(280px, 44vh, 440px); }
+  }
+  @media (max-width: 600px) {
+    .lantern { width: 36px; }
+    nav { grid-template-columns: 1fr; max-width: 420px; }
+    .scroll, .scroll:nth-child(4) { grid-column: auto; flex-direction: row; justify-content: flex-start; gap: 16px; min-height: 120px; padding: 14px; border-width: 10px 6px; }
+    .scroll::before { top: -14px; } .scroll::after { bottom: -14px; }
+    .scroll img { width: 108px; }
+    .scroll strong { font-size: 40px; }
+    .scroll span { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="hall">
+  <svg class="hills" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#8d9a8c" opacity=".22" d="M0 290C90 260 150 150 230 170S330 280 420 250 540 90 630 130 730 280 850 240 990 120 1070 160 1160 250 1200 230V400H0Z"/>
+    <path fill="#55665f" opacity=".2" d="M0 340C120 330 170 250 270 275S420 360 540 320 700 240 800 290 960 360 1060 310 1160 300 1200 315V400H0Z"/>
+  </svg>
+  <svg class="lantern l" viewBox="0 0 100 190" aria-hidden="true">
+    <path d="M50 0v52" stroke="#6f4a2f" stroke-width="3"/><ellipse cx="50" cy="90" rx="46" ry="36" fill="#b04a33"/>
+    <g fill="none" stroke="#e8c56a" stroke-width="2"><ellipse cx="50" cy="90" rx="30" ry="36"/><ellipse cx="50" cy="90" rx="13" ry="36"/></g>
+    <path fill="#b58a35" d="M30 48h40v10H30zM30 122h40v10H30z"/><path stroke="#b58a35" stroke-width="2.5" d="M38 132l-3 34M44 132l-1 40M50 132v42M56 132l1 40M62 132l3 34"/>
+  </svg>
+  <svg class="lantern r" viewBox="0 0 100 190" aria-hidden="true">
+    <path d="M50 0v52" stroke="#6f4a2f" stroke-width="3"/><ellipse cx="50" cy="90" rx="46" ry="36" fill="#b04a33"/>
+    <g fill="none" stroke="#e8c56a" stroke-width="2"><ellipse cx="50" cy="90" rx="30" ry="36"/><ellipse cx="50" cy="90" rx="13" ry="36"/></g>
+    <path fill="#b58a35" d="M30 48h40v10H30zM30 122h40v10H30z"/><path stroke="#b58a35" stroke-width="2.5" d="M38 132l-3 34M44 132l-1 40M50 132v42M56 132l1 40M62 132l3 34"/>
+  </svg>
+
+  <header>
+    <h1>新年小游戏</h1>
+    <p>全家一起动起来，点一个就能玩</p>
+  </header>
+
+  <nav aria-label="选择游戏">
+    <a class="scroll" href="yuanbao/" style="--mount:#8c7340"><img src="assets/icons/yuanbao.svg" alt=""><strong>接元宝</strong><span>用手和头接住它</span></a>
+    <a class="scroll" href="snowman/" style="--mount:#56767c"><img src="assets/icons/snowman.svg" alt=""><strong>堆雪人</strong><span>滚雪球，戴帽子</span></a>
+    <a class="scroll" href="lion-dance/" style="--mount:#8f4a38"><img src="assets/icons/lion.svg" alt=""><strong>舞狮</strong><span>动一动，狮子跟着舞</span></a>
+    <a class="scroll" href="couplets/" style="--mount:#667a5c"><img src="assets/icons/couplets.svg" alt=""><strong>贴春联</strong><span>贴好春联开大门</span></a>
+    <a class="scroll" href="paper-cut/" style="--mount:#94686a"><img src="assets/icons/paper-cut.svg" alt=""><strong>剪窗花</strong><span>划一划，剪出花样</span></a>
+  </nav>
+
+  <p class="note">游戏用电脑摄像头做动作，画面只在本机处理，不会上传。<br>摄像头用不了时，用鼠标或手指也能玩。</p>
+</main>
+</body>
+</html>
