@@ -333,6 +333,23 @@
     phase = "unfold"; phaseT = -0.3; hands = {}; NY.audio.success(); NY.api.toast("展开啦！");
   }
 
+  // 剪好的一张：留一个小图挂在画面上，另存一份大图（透明底 PNG）给下载用
+  function keep() {
+    var thumb = document.createElement("canvas");
+    thumb.width = thumb.height = 240; thumb.getContext("2d").drawImage(paper, 0, 0, 240, 240);
+    var big = document.createElement("canvas");
+    paper.width = paper.height = R * 4; pc.scale(2, 2); render(true);
+    big.width = big.height = R * 4; big.getContext("2d").drawImage(paper, 0, 0);
+    paper.width = paper.height = R * 2; render(true);
+    made.push({ thumb: thumb, name: pat.name, blob: new Promise(function (done) { big.toBlob(done, "image/png"); }) });
+    var label = made.length > 1 ? "下载全部 " + made.length + " 张" : "下载这张窗花";
+    buttons.save.textContent = buttons.chip.textContent = label;
+    buttons.chip.hidden = false;
+  }
+  function download() {
+    NY.downloadWorks(made).then(function () { NY.api.toast("已经存到电脑啦"); }, function (e) { console.error(e); NY.api.toast("没存成功，再点一次"); });
+  }
+
   function update(dt, api) {
     var cutting = api.state === "playing" && phase === "cut";
     buttons.fresh.hidden = !cutting;
@@ -343,9 +360,7 @@
       if (before < 1.6 && phaseT >= 1.6) { render(true); NY.audio.place(); }
       api.hud("");
       if (phaseT > 2.6 && api.state === "playing") {
-        var copy = document.createElement("canvas");
-        copy.width = copy.height = R * 2; copy.getContext("2d").drawImage(paper, 0, 0);
-        made.push(copy); if (made.length > 6) made.shift();
+        keep();
         api.confetti(api.W / 2, api.H * 0.3, 90);
         api.finish("好漂亮的窗花", "「" + pat.name + "」，你亲手剪了 " + cuts.length + " 刀。", cuts.length >= 5 ? 5 : cuts.length >= 3 ? 3 : 1);
       }
@@ -448,11 +463,12 @@
     }
     // 剪好的窗花留在画面下方
     var s2 = Math.max(22, Math.min(api.U * 0.052, api.W / 15));
-    if (api.state !== "playing" || phase !== "cut") made.forEach(function (m, i) {
-      var x = api.W / 2 + (i - (made.length - 1) / 2) * s2 * 2.25, y = api.W < 560 ? 132 + s2 : api.H - s2 * 1.1 - 5;
+    var shown = made.slice(-6);
+    if (api.state !== "playing" || phase !== "cut") shown.forEach(function (m, i) {
+      var x = api.W / 2 + (i - (shown.length - 1) / 2) * s2 * 2.25, y = api.W < 560 ? 132 + s2 : api.H - s2 * 1.1 - 5;
       c.fillStyle = "rgba(251,248,239,.95)"; c.strokeStyle = "#6f4a2f"; c.lineWidth = 3;
       c.fillRect(x - s2 * 1.05, y - s2 * 1.05, s2 * 2.1, s2 * 2.1); c.strokeRect(x - s2 * 1.05, y - s2 * 1.05, s2 * 2.1, s2 * 2.1);
-      c.drawImage(m, x - s2, y - s2, s2 * 2, s2 * 2);
+      c.drawImage(m.thumb, x - s2, y - s2, s2 * 2, s2 * 2);
     });
     if (phase === "cut" && api.state !== "playing") {
       var ls = Math.max(34, api.U * 0.075);
@@ -476,6 +492,13 @@
       button(api, "undo", "left up", "撤销一刀", undo);
       button(api, "fresh", "left down", "换张纸", function () { if (api.state === "playing" && phase === "cut") { newSheet(); NY.audio.pick(); api.toast(pat.name); } });
       button(api, "open", "right main", "展开看看", unfold);
+      // 下载按钮要用鼠标或手指点（浏览器不让“手停一下”触发下载）
+      [["save", "btn", api.stage.querySelector("#endPanel .row")], ["chip", "chip", api.stage.querySelector("#top")]].forEach(function (d) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = d[1]; b.textContent = "下载这张窗花"; b.hidden = d[0] === "chip";
+        b.addEventListener("click", download);
+        d[2].appendChild(b); buttons[d[0]] = b;
+      });
       newSheet();
       if (document.fonts) document.fonts.load("40px NYBrush");
     },
