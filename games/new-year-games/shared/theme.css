@@ -165,3 +165,20 @@ a.chip:hover, button.chip:hover { background: #fff; }
 .album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 170px)); gap: 12px; width: 100%; justify-content: center; }
 .album-grid canvas { width: 100%; height: auto; border: 5px solid var(--wood); border-radius: 6px; }
 @media (min-width: 1100px) { .album-grid { grid-template-columns: repeat(6, minmax(0, 170px)); } }
+
+/* 触屏：长按不弹菜单，连点不放大页面 */
+body.play { -webkit-touch-callout: none; }
+.chip, .btn { touch-action: manipulation; }
+
+/* 矮屏幕（手机横屏）：面板排紧一点，按钮不掉出屏幕 */
+@media (max-height: 500px) {
+  .panel { top: calc(50% + 28px); width: min(96%, 720px); max-height: calc(100% - 68px); padding: 12px 16px; }
+  .panel h1, .panel h2, .panel.sheet h2 { font-size: 28px; margin-bottom: 2px; }
+  .panel p, .panel.sheet p { font-size: 15px; line-height: 1.4; margin-bottom: 4px; }
+  .panel p.small { font-size: 12px; margin-top: 4px; }
+  .panel.sheet, .panel.sheet.top { top: auto; bottom: 8px; transform: translateX(-50%); max-height: calc(100% - 68px); }
+  .panel .btn { min-height: 44px; font-size: 17px; padding: 6px 16px; }
+  .panel .row, .panel.sheet .row { margin-top: 6px; gap: 8px; }
+  .panel .fortune { margin-top: 0; font-size: 14px; }
+}
+@media (max-width: 560px) { .panel.sheet { max-height: 54%; } }

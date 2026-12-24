@@ -46,7 +46,7 @@
       }
       var owned = api.playerActive(b.n);
       api.hands.forEach(function (h) {
-        if (owned && h.player !== b.n) return;
+        if (owned && h.side !== "P" && h.player !== b.n) return;
         var dx = b.x - h.x, dy = b.y - h.y, d = Math.hypot(dx, dy) || 1, reach = r + h.r * 0.8;
         if (d > reach) return;
         var push = (reach - d) * Math.min(1, dt * 7);
@@ -105,14 +105,14 @@
         if (Math.hypot(it.x - t.x, it.y - t.y) < api.U * 0.11) {
           it.on = true; it.key = null; it.x = t.x; it.y = t.y;
           NY.audio.place(); api.confetti(t.x, t.y, 30);
-        }
+        } else if (it.byPress && h && !h.down) { it.key = null; it.hover = 0; api.floatText(h.x, h.y - api.U * 0.08, "按住拖到雪人身上", "#23727c"); }
       } else {
         var hx = api.W * it.hx, hy = api.H * it.hy;
         it.x += (hx - it.x) * Math.min(1, dt * 6); it.y += (hy - it.y) * Math.min(1, dt * 6);
         var over = null;
         api.hands.forEach(function (x) { if (!holding[x.key] && Math.hypot(x.x - it.x, x.y - it.y) < size * 0.7 + x.r * 0.5) over = x; });
         it.hover = over ? it.hover + dt : 0;
-        if (it.hover > 0.25) { it.key = over.key; holding[over.key] = true; it.lost = 0; NY.audio.pick(); }
+        if (over && (it.hover > 0.25 || (over.side === "P" && over.down))) { it.byPress = over.side === "P" && over.down; it.key = over.key; holding[over.key] = true; it.lost = 0; NY.audio.pick(); }
       }
     });
     var on = items.filter(function (it) { return it.on; }).length;

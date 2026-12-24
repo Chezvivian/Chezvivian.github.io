@@ -70,9 +70,10 @@
       if (s.glue.filter(Boolean).length >= 7) { s.stage = "dots"; NY.audio.place(); api.floatText(s.x, s.y - L.ch * 0.3, "浆糊刷好啦", "#7a5a2a"); }
     } else if (s.stage === "dots") {
       var p = dot(L, s, s.dots);
-      var on = api.hands.some(function (h) { return !holding[h.key] && Math.hypot(h.x - p.x, h.y - p.y) < L.cw * 0.7 + h.r; });
+      var on = null;
+      api.hands.forEach(function (h) { if (!holding[h.key] && Math.hypot(h.x - p.x, h.y - p.y) < L.cw * 0.7 + h.r) on = h; });
       s.hover = on ? s.hover + dt : 0;
-      if (s.hover > 0.3) {
+      if (on && (s.hover > 0.3 || (on.side === "P" && on.down))) { // 手指点一下就算
         s.hover = 0; s.dots++; NY.audio.pick(); api.burst(p.x, p.y, "#e8c56a", 14, 0.6);
         if (s.dots === 2) { s.stage = "stick"; api.floatText(t.x, t.y - L.ch * 0.3, "位置定好啦", "#7a5a2a"); }
       }
@@ -85,14 +86,15 @@
         // 判定放宽：靠近门边就算贴上
         if (Math.abs(s.x - t.x) < L.cw * 1.3 && Math.abs(s.y - t.y) < L.ch * 0.3) {
           s.stage = "smooth"; s.key = null; NY.audio.place(); api.burst(t.x, s.y, "#e8c56a", 30, 1);
-        }
+        } else if (s.byPress && h && !h.down) { s.key = null; s.hover = 0; api.floatText(h.x, h.y - api.U * 0.08, "按住拖到门边", "#7a5a2a"); }
       } else {
         var home2 = home(L, s);
         s.x += (home2.x - s.x) * Math.min(1, dt * 6); s.y += (home2.y - s.y) * Math.min(1, dt * 6);
         var pick = null;
         api.hands.forEach(function (x) { if (!holding[x.key] && over(L, x, s.x, s.y, 0.5)) pick = x; });
         s.hover = pick ? s.hover + dt : 0;
-        if (s.hover > 0.3) {
+        if (pick && (s.hover > 0.3 || (pick.side === "P" && pick.down))) {
+          s.byPress = pick.side === "P" && pick.down;
           s.key = pick.key; holding[pick.key] = true; s.lost = 0; s.hover = 0;
           s.dy = Math.max(-L.ch * 0.25, Math.min(L.ch * 0.25, s.y - pick.y));
           NY.audio.pick();
@@ -106,8 +108,9 @@
         var f = (h.y - (t.y - L.ch / 2)) / L.ch * RUBS;
         if (f < -0.8 || f > RUBS + 0.8) return;
         var b = Math.max(0, Math.min(RUBS - 1, Math.floor(f)));
-        // 要从上往下依次抹过去（跳过一小段也算）
-        if (b >= s.rub && b <= s.rub + 2) {
+        // 要从上往下依次抹过去（跳过一小段也算；划得快时看上一帧的位置）
+        var from = Math.floor((h.py - (t.y - L.ch / 2)) / L.ch * RUBS);
+        if (b >= s.rub && Math.min(from, b) <= s.rub + 2) {
           s.rub = b + 1; api.burst(t.x, h.y, "#fff3c4", 4, 0.4);
           if (snd <= 0) { NY.audio.crunch(); snd = 0.14; }
         }

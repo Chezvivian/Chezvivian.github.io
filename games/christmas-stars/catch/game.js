@@ -279,7 +279,7 @@
     pointerPart.flash = Math.max(0, pointerPart.flash - dt * 3);
   }
   function partAlpha(p) {
-    if (mode === "pointer") return 1;
+    if (mode === "pointer" || p === pointerPart) return 1;
     if (!p.has) return 0;
     var lost = now() - p.seen;
     if (lost <= CFG.holdSeconds) return 1;
@@ -287,7 +287,7 @@
   }
   function activeParts() {
     if (mode === "pointer") return [pointerPart];
-    return [parts.left, parts.right];
+    return touching ? [parts.left, parts.right, pointerPart] : [parts.left, parts.right];
   }
   function ringR() { return CFG.ring.radiusRatio * U; }
 
@@ -653,12 +653,17 @@
   }
 
   // ---------- 备用玩法：鼠标/手指 ----------
+  var touching = false;
   function movePointer(e) {
-    if (mode !== "pointer") return;
+    if (e.pointerType !== "mouse") touching = e.type !== "pointerup" && e.type !== "pointercancel";
+    if (mode !== "pointer" && !touching) return;
+    if (mode === "camera" && e.type === "pointerdown" && (state === "waiting" || state === "ready")) begin();
     pointerPart.x = e.clientX; pointerPart.y = e.clientY;
   }
   canvas.addEventListener("pointermove", movePointer);
   canvas.addEventListener("pointerdown", movePointer);
+  canvas.addEventListener("pointerup", movePointer);
+  canvas.addEventListener("pointercancel", movePointer);
 
   function startPointerMode() {
     unlockAudio();

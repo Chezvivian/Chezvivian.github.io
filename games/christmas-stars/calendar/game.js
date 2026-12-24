@@ -60,7 +60,7 @@
       seen[h.key] = true;
       var st = hover[h.key] || (hover[h.key] = { day: 0, t: 0 });
       if (st.day !== hit) { st.day = hit; st.t = 0; }
-      else if (hit && opened.indexOf(hit) < 0 && api.mode === "camera") st.t += dt;
+      else if (hit && opened.indexOf(hit) < 0 && h.side !== "P") st.t += dt;
       if (st.t >= 0.8 && !pop) open(hit);
     });
     Object.keys(hover).forEach(function (k) { if (!seen[k]) delete hover[k]; });
@@ -115,7 +115,7 @@
 
   NY.run({
     title: "降临节日历",
-    intro: "墙上有 24 扇小门，<b>一天开一个惊喜</b>。手停在小门上就打开，用鼠标时点一下。开到的小礼物，还能挂到圣诞树上。",
+    intro: "墙上有 24 扇小门，<b>一天开一个惊喜</b>。手停在小门上就打开，触屏或鼠标点一下。开到的小礼物，还能挂到圣诞树上。",
     againLabel: "再看看日历",
     init: function (api) {
       keep = X.keepsake(api, "圣诞日历");

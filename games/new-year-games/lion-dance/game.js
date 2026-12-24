@@ -4,10 +4,10 @@
   var NY = window.NY, TAU = NY.TAU, D = NY.draw;
   var BEAT = 0.625;
   var STEPS = [
-    { name: "向左走", tip: "大家往左边走，踩亮灯笼" },
-    { name: "向右走", tip: "大家往右边走，踩亮灯笼" },
-    { name: "上板凳", tip: "举起手别放下，狮子一层层往上爬" },
-    { name: "采青", tip: "把手伸向青菜球" },
+    { name: "向左走", finger: "按住屏幕左边不松手", tip: "大家往左边走，踩亮灯笼" },
+    { name: "向右走", finger: "按住屏幕右边不松手", tip: "大家往右边走，踩亮灯笼" },
+    { name: "上板凳", finger: "按住屏幕上方，狮子往上爬", tip: "举起手别放下，狮子一层层往上爬" },
+    { name: "采青", finger: "按住青菜球", tip: "把手伸向青菜球" },
     { name: "吐春联", tip: "狮子送祝福啦" }
   ];
   var WORDS = ["大吉大利", "龙马精神", "心想事成", "阖家安康", "步步高升", "喜气洋洋"];
@@ -284,7 +284,7 @@
       c.fillStyle = done ? "#fbe7ae" : "#4a2f1d"; c.font = (rr * 1.15) + "px " + NY.BRUSH; c.fillText(done ? "成" : String(i + 1), x, y + 1);
     });
     // 当前这一步的说明
-    var tip = STEPS[step].tip + (relaxed() && step < 4 ? "（差不多就行啦）" : "");
+    var tip = (api.mode === "pointer" && STEPS[step].finger || STEPS[step].tip) + (relaxed() && step < 4 ? "（差不多就行啦）" : "");
     var fs = Math.max(19, Math.min(34, W * 0.033));
     c.font = fs + "px " + NY.BRUSH;
     var tw = c.measureText(tip).width + 36, ty = y + r + fs;
@@ -332,7 +332,7 @@
 
   NY.run({
     title: "舞狮",
-    intro: "带着醒狮走一趟<b>采青</b>：向左走、向右走、<b>举手</b>上板凳、伸手摘青菜球。每做成一步，锣鼓就响一声。",
+    intro: "带着醒狮走一趟<b>采青</b>：向左走、向右走、<b>举手</b>上板凳、伸手摘青菜球。每做成一步，锣鼓就响一声。触屏上按住对应的地方。",
     music: true,
     prepare: reset,
     start: function () { reset(); NY.audio.gong(); },

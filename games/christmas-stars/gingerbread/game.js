@@ -24,7 +24,7 @@
       if (!built.chimney) part("chimney", 860, 440, "chimney");
       return list;
     }
-    if (phase === "decorate") return TOOLS.map(function (t) { return { id: t[0], x: t[1], y: t[2], r: 56, make: function () { return { kind: t[0], icon: " ", paint: t[0].indexOf("ice") === 0, color: t[3], label: t[4] }; } }; });
+    if (phase === "decorate") return TOOLS.map(function (t) { return { id: t[0], x: t[1], y: t[2], r: 56, make: function () { return { kind: t[0], icon: " ", paint: t[0].indexOf("ice") === 0, color: t[3], label: t[4], sticky: true }; } }; });
     return [];
   }
   function onSweet(x, y) {
@@ -91,7 +91,7 @@
       api.hands.forEach(function (h) {
         seen[h.key] = true;
         var p = X.toStage(api, h), o = last[h.key];
-        if (o && Math.hypot(p.x - 500, p.y - 460) < 230 && (api.mode === "camera" || h.down)) {
+        if (o && Math.hypot(p.x - 500, p.y - 460) < 230 && (h.side !== "P" || h.down)) {
           var d = Math.min(60, Math.hypot(p.x - o.x, p.y - o.y));
           if (d > 2.5) { knead = Math.min(1, knead + d / 4200); if (crunch <= 0) { NY.audio.drum(0.25); crunch = 0.3; } }
         }
@@ -224,7 +224,7 @@
 
   NY.run({
     title: "姜饼屋小厨房",
-    intro: "一起做姜饼屋：<b>揉面团</b>、用模具<b>压饼干</b>、进烤箱、<b>拼小屋</b>，最后<b>挤糖霜、撒糖豆</b>。手停在工具上拿起来；用鼠标时按住拖动。",
+    intro: "一起做姜饼屋：<b>揉面团</b>、用模具<b>压饼干</b>、进烤箱、<b>拼小屋</b>，最后<b>挤糖霜、撒糖豆</b>。手停在工具上拿起来；触屏上按住拖过去，或者先点工具、再点要放的地方。",
     againLabel: "再做一个",
     init: function (api) {
       keep = X.keepsake(api, "姜饼屋");

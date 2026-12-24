@@ -130,7 +130,9 @@
     pc.restore();
   }
 
+  var rev = 0, viewKey = "", flat = document.createElement("canvas");
   function render(withEmblem) {
+    rev++;
     var w = wedge(), k, i;
     pc.globalCompositeOperation = "source-over";
     pc.clearRect(0, 0, R * 2, R * 2);
@@ -280,7 +282,7 @@
     var pts = st.pts.map(function (q) { return toPaper(api, q); });
     st.pts = [];
     var g = matchGuide(pts), cut = g ? buildCut(g.pts) : buildCut(pts);
-    if (!cut) return;
+    if (!cut) { api.floatText(st.anchor.x, st.anchor.y - api.U * 0.05, "划长一点哦", "#7a5a2a"); return; }
     if (g) { g.done = true; cut.guide = g; }
     cuts.push(cut); render(false);
     var at = st.anchor;
@@ -295,32 +297,34 @@
   function track(dt, api, h) {
     var st = hands[h.key] || (hands[h.key] = { x: h.x, y: h.y, mode: "idle", anchor: { x: h.x, y: h.y }, t: 0, pts: [], down: false });
     // 手抖先滤掉
-    var f = 1 - Math.exp(-dt * (api.mode === "camera" ? 9 : 40));
+    var f = h.side === "P" ? 1 : 1 - Math.exp(-dt * 9);
     st.x += (h.x - st.x) * f; st.y += (h.y - st.y) * f;
-    var q = { x: st.x, y: st.y }, r0 = Math.max(10, geom(api).rs * 0.032), room = cuts.length < MAX_CUTS;
+    var q = { x: st.x, y: st.y }, r0 = Math.max(18, geom(api).rs * 0.055), room = cuts.length < MAX_CUTS;
 
-    if (api.mode === "pointer") { // 按住划，松开就剪好
-      if (h.down && !st.down && room && onPaper(api, h, 0.08)) { st.mode = "cutting"; st.x = h.x; st.y = h.y; st.pts = [{ x: h.x, y: h.y }]; }
-      else if (st.mode === "cutting") {
-        if (dist(q, st.pts[st.pts.length - 1]) > 3) st.pts.push(q);
-        if (!h.down) { st.pts.push({ x: h.x, y: h.y }); st.anchor = { x: h.x, y: h.y }; st.mode = "idle"; finishStroke(api, st); }
+    if (h.side === "P") { // 手指 / 鼠标：按住划，松开就剪好。从纸外划进来也算
+      var inside = room && onPaper(api, q, 0.12);
+      if (inside && (h.down || st.mode === "cutting")) {
+        if (st.mode !== "cutting") { st.mode = "cutting"; st.pts = [q]; }
+        else if (dist(q, st.pts[st.pts.length - 1]) > 3) st.pts.push(q);
+        st.anchor = q;
       }
-      st.down = h.down;
+      if (!h.down && st.mode === "cutting") { st.mode = "idle"; finishStroke(api, st); }
       return;
     }
 
     var moved = dist(q, st.anchor);
-    if (st.mode === "idle") { // 在纸上停一下 = 落剪
-      if (!room || !onPaper(api, q, 0.05) || moved > r0) { st.anchor = q; st.t = 0; }
+    if (st.mode === "idle") { // 在纸上停一下 = 落剪。手有点晃不清零，只退一点进度
+      if (!room || !onPaper(api, q, 0.12)) { st.anchor = q; st.t = 0; }
+      else if (moved > r0) { st.anchor = q; st.t = Math.max(0, st.t - 0.25); }
       else if ((st.t += dt) >= 0.4) { st.mode = "armed"; NY.audio.pick(); }
     } else if (st.mode === "armed") {
-      if (moved > r0 * 1.3) { st.mode = "cutting"; st.pts = [st.anchor, q]; st.anchor = q; st.t = 0; }
+      if (moved > r0 * 1.2) { st.mode = "cutting"; st.pts = [st.anchor, q]; st.anchor = q; st.t = 0; }
     } else if (st.mode === "cutting") {
       if (dist(q, st.pts[st.pts.length - 1]) > 4) st.pts.push(q);
       if (!onPaper(api, q, 0.45)) { st.mode = "idle"; st.pts = []; st.t = 0; api.floatText(q.x, q.y, "出纸啦，这刀不算", "#7a5a2a"); }
       else if (moved > r0) { st.anchor = q; st.t = 0; }
       else if ((st.t += dt) >= 0.4) { st.mode = "rest"; finishStroke(api, st); } // 停下 = 收剪
-    } else if (moved > r0 * 3) { st.mode = "idle"; st.anchor = q; st.t = 0; } // 挪开一点，才能下一刀
+    } else if (moved > r0 * 2) { st.mode = "idle"; st.anchor = q; st.t = 0; } // 挪开一点，才能下一刀
   }
 
   function undo() {
@@ -369,7 +373,7 @@
     if (api.state !== "playing") return;
     api.hud(pat.name + " · " + FOLD_NAME[pat.folds] + " · 剪了 " + cuts.length + " 刀");
     var seen = {};
-    if (api.time > 0.5) api.hands.forEach(function (h) { seen[h.key] = true; track(dt, api, h); });
+    api.hands.forEach(function (h) { if (h.side !== "P" && api.time <= 0.5) return; seen[h.key] = true; track(dt, api, h); });
     Object.keys(hands).forEach(function (k) { if (!seen[k]) delete hands[k]; });
   }
 
@@ -412,6 +416,19 @@
     c.restore();
   }
 
+  // 带阴影的折纸只在纸变了或尺寸变了时重画一次（iPad 上每帧重画会很卡）
+  function paperWithShadow(c, g, w) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 24, size = Math.ceil(g.rs * 2) + pad * 2;
+    var key = rev + ":" + size + ":" + g.rot;
+    if (key !== viewKey) {
+      viewKey = key;
+      flat.width = flat.height = view.width = view.height = Math.ceil(size * dpr);
+      var f = flat.getContext("2d"); f.scale(dpr, dpr); sheet(f, size / 2, size / 2, g.rs, g.rot, w);
+      var v = view.getContext("2d"); v.shadowColor = "rgba(60,30,15,.35)"; v.shadowBlur = 14 * dpr; v.shadowOffsetY = 6 * dpr; v.drawImage(flat, 0, 0);
+    }
+    c.drawImage(view, g.x - size / 2, g.y - size / 2, view.width / dpr, view.height / dpr);
+  }
+
   function draw(c, api) {
     var g = geom(api), w = wedge();
     if (phase === "unfold") {
@@ -423,10 +440,7 @@
     } else {
       var fw = 2 * g.rs * Math.sin(w / 2);
       windowFrame(c, g.x, g.y - g.rs / 2, Math.max(g.rs * 0.56, fw * 0.54));
-      c.save(); c.shadowColor = "rgba(60,30,15,.35)"; c.shadowBlur = 14; c.shadowOffsetY = 6;
-      view.width = view.height = Math.ceil(g.rs * 2);
-      sheet(view.getContext("2d"), g.rs, g.rs, g.rs, g.rot, w);
-      c.drawImage(view, g.x - g.rs, g.y - g.rs); c.restore();
+      paperWithShadow(c, g, w);
       c.save(); c.setLineDash([12, 9]); c.lineWidth = 3; c.strokeStyle = "#4a2f1d";
       [0, w].forEach(function (a) { var r = edge(a) * g.rs; c.beginPath(); c.moveTo(g.x, g.y); c.lineTo(g.x + Math.cos(a + g.rot) * r, g.y + Math.sin(a + g.rot) * r); c.stroke(); });
       c.restore();
@@ -453,7 +467,7 @@
         line = line || (st.mode === "cutting" ? "停下来，这一刀就剪好了" : st.mode === "armed" ? "落剪啦，划出你想要的线条" : "");
       });
       if (api.state === "playing") {
-        if (!line) line = api.mode === "pointer" ? "按住划一道，松开就剪好" : "剪刀在红纸上停一下，再划";
+        if (!line) line = api.mode === "pointer" ? "按住划一道，松开就剪好" : navigator.maxTouchPoints > 0 ? "手指直接划，或举手停一下再划" : "剪刀在红纸上停一下，再划";
         var fs = Math.max(18, Math.min(30, api.W * 0.028));
         c.font = fs + "px " + NY.BRUSH; c.textAlign = "center"; c.textBaseline = "middle";
         var tw = c.measureText(line).width + 32, ty = api.W < 560 ? 128 : Math.min(api.H - fs, g.y + fs * 1.5);
@@ -486,7 +500,7 @@
 
   NY.run({
     title: "剪窗花",
-    intro: "自己动手剪！剪刀在红纸上<b>停一下</b>落剪，<b>划出线条</b>，再<b>停下</b>就剪好了。划歪一点也没关系，会修得漂漂亮亮。画个小圈能剪出梅花。",
+    intro: "自己动手剪！剪刀在红纸上<b>停一下</b>落剪，<b>划出线条</b>，再<b>停下</b>就剪好了。触屏上<b>手指直接划</b>，抬手就剪好。划歪一点也没关系，会修得漂漂亮亮。画个小圈能剪出梅花。",
     againLabel: "再剪一张",
     init: function (api) {
       button(api, "undo", "left up", "撤销一刀", undo);

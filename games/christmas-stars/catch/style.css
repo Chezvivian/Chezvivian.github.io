@@ -36,3 +36,14 @@ button.ghost { display: block; margin: 10px auto 0; font-size: 16px; padding: .4
 /* 返回合集 */
 #back { position: absolute; left: 10px; bottom: 10px; z-index: 6; background: #fffaf1; color: #1f3a5f; border-radius: 999px; padding: 8px 16px; font-weight: 700; text-decoration: none; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
 #endPanel a.ghost { display: inline-block; text-decoration: none; }
+
+/* 结束页的按钮都要够大，手指好点 */
+#endPanel .ghost { display: block; width: max-content; margin: 10px auto 0; padding: 10px 22px; min-height: 44px; border: 2px solid #c0392b; border-radius: 99px; background: #fff; color: #c0392b; font-size: 16px; text-decoration: none; touch-action: manipulation; }
+#back { min-height: 40px; display: inline-flex; align-items: center; }
+@media (max-height: 500px) {
+  .panel { max-height: 94%; overflow: auto; padding-top: 10px; padding-bottom: 10px; }
+  .panel h1, .panel h2 { font-size: 24px; margin: 0 0 4px; }
+  .panel p { font-size: 14px; margin: 3px 0; line-height: 1.35; }
+  #endPanel button.big { font-size: 19px; margin: 6px auto 2px; }
+  #endPanel .ghost { display: inline-block; margin: 6px 4px 0; }
+}

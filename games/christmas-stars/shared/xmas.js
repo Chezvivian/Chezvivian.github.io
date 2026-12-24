@@ -20,7 +20,8 @@
   X.box = function (api) {
     var right = api.state === "done" && api.W >= 1000 && api.W / api.H >= 1.5 ? Math.min(api.W * 0.27, 380) + 24 : 0;
     var top = api.W < 560 ? 124 : 66, s = Math.min((api.W - right - 8) / W, (api.H - top - 8) / H);
-    return { s: s, x: (api.W - right - W * s) / 2, y: top + (api.H - top - 8 - H * s) / 2 };
+    var y = api.state === "done" && api.H > api.W ? top : top + (api.H - top - 8 - H * s) / 2;
+    return { s: s, x: (api.W - right - W * s) / 2, y: y };
   };
   X.enter = function (c, api) { var b = X.box(api); c.save(); c.translate(b.x, b.y); c.scale(b.s, b.s); return b; };
   X.toStage = function (api, q) { var b = X.box(api); return { x: (q.x - b.x) / b.s, y: (q.y - b.y) / b.s }; };
@@ -150,25 +151,41 @@
   // 摄像头：手停在东西上拿起，带过去停一下放下。鼠标手指：按住拖，松开放下。
   // cfg: sources() -> [{id,x,y,r,make()}]、canDrop(item,x,y)、drop(item,x,y)、paint(item,from,to)、picked(item)
   X.carrier = function (cfg) {
-    var hands = {};
-    function under(p) { var hit = null; cfg.sources().forEach(function (s) { if (Math.hypot(p.x - s.x, p.y - s.y) < s.r) hit = s; }); return hit; }
-    function take(st, src) { st.item = src.make(); st.src = src.id; st.hover = 0; st.still = 0; st.left = false; st.anchor = null; st.last = null; if (cfg.picked) cfg.picked(st.item); }
+    var hands = {}, picked = null; // picked：手指点选中的东西
+    // 手指 / 鼠标：小屏幕上把可点范围放大到至少约 28 像素半径
+    function under(p, minR) {
+      var hit = null, best = Infinity;
+      cfg.sources().forEach(function (s) { var d = Math.hypot(p.x - s.x, p.y - s.y); if (d < Math.max(s.r, minR || 0) && d < best) { best = d; hit = s; } });
+      return hit;
+    }
+    function find(id) { var hit = null; cfg.sources().forEach(function (s) { if (s.id === id) hit = s; }); return hit; }
+    function take(st, src, quiet) { st.item = src.make(); st.src = src.id; st.hover = 0; st.still = 0; st.left = false; st.anchor = null; st.last = null; if (cfg.picked && !quiet) cfg.picked(st.item); }
+    function pointer(st, h, p, src) {
+      if (h.down && !st.down) {
+        if (src) { take(st, src); picked = null; st.from = src.id; }
+        else if (picked && find(picked)) { take(st, find(picked), true); st.from = null; }
+      }
+      if (!st.item) return;
+      if (st.item.paint) {
+        if (st.last) cfg.paint(st.item, st.last, p);
+        if (!h.down) { picked = st.src; st.item = null; } // 画笔一直选着，可以接着画
+      } else if (!h.down) {
+        if (src && src.id === st.from) { picked = st.src; NY.api.toast("选好了，点要放的地方"); } // 只点了一下
+        else if (cfg.canDrop(st.item, p.x, p.y)) { cfg.drop(st.item, p.x, p.y); if (!st.item.sticky) picked = null; }
+        st.item = null;
+      }
+    }
     return {
-      reset: function () { hands = {}; },
+      reset: function () { hands = {}; picked = null; },
       update: function (dt, api) {
-        var seen = {};
+        var seen = {}, minR = 28 / X.box(api).s;
         api.hands.forEach(function (h) {
           seen[h.key] = true;
           var p = X.toStage(api, h), st = hands[h.key] || (hands[h.key] = { hover: 0, still: 0, cool: 0, down: false });
           st.x = p.x; st.y = p.y; st.lost = 0; st.cool -= dt;
-          var src = under(p);
-          if (api.mode === "pointer") {
-            if (h.down && !st.down && src) take(st, src);
-            else if (st.item) {
-              if (st.item.paint) { if (h.down && st.last) cfg.paint(st.item, st.last, p); if (!h.down) st.item = null; }
-              else if (!h.down) { if (cfg.canDrop(st.item, p.x, p.y)) cfg.drop(st.item, p.x, p.y); st.item = null; }
-            }
-          } else {
+          if (h.side === "P") pointer(st, h, p, under(p, minR));
+          else {
+            var src = under(p);
             if (!src) st.left = true;
             if (src && st.cool <= 0 && (!st.item || src.id !== st.src)) { if ((st.hover += dt) >= 0.5) take(st, src); }
             else if (src && st.item && src.id === st.src && st.left) { if ((st.hover += dt) >= 0.8) { st.item = null; st.cool = 0.8; st.hover = 0; } }
@@ -187,8 +204,10 @@
         Object.keys(hands).forEach(function (k) { if (!seen[k] && (hands[k].lost = (hands[k].lost || 0) + dt) > 1) delete hands[k]; });
       },
       each: function (fn) { Object.keys(hands).forEach(function (k) { var st = hands[k]; if (st.item) fn(st.item, st.x, st.y); }); },
-      // 在舞台坐标里画：拿在手上的东西和进度圈
+      // 在舞台坐标里画：点选的记号、拿在手上的东西和进度圈
       draw: function (c, size) {
+        var mark = picked && find(picked);
+        if (mark) { c.lineWidth = 9; c.strokeStyle = "#ffd23f"; c.beginPath(); c.arc(mark.x, mark.y, Math.max(mark.r, 60), 0, TAU); c.stroke(); }
         Object.keys(hands).forEach(function (k) {
           var st = hands[k];
           if (st.item) {

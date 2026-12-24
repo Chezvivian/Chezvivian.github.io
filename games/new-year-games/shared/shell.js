@@ -122,6 +122,7 @@
         var gained = 10 + Math.max(0, Math.min(5, Math.round(bonus || 0)));
         if (cfg.fortune !== false) { NY.fortune.add(gained); $("endFortune").innerHTML = NY.fortune.meter(gained); }
         showPanel("endPanel");
+        api.hud("");
         NY.audio.music(false);
       },
       burst: function (x, y, color, n, power) {
@@ -252,38 +253,49 @@
             });
           });
         }
-      } else {
-        ids.push(0);
-        Object.keys(pointers).forEach(function (id) {
-          var p = pointers[id], h = follow("p" + id, p.x, p.y, dt, true);
-          h.player = 0; h.color = api.color(0); h.side = "P"; h.r = r; h.sw = api.U * 0.2; h.down = p.down;
-          hands.push(h);
-        });
-      }
+      } else ids.push(0);
+      // 鼠标和手指（摄像头模式下用手指点屏幕也算数）
+      Object.keys(pointers).forEach(function (id) {
+        var p = pointers[id], down = !!(p.down || p.pressed), h = follow("p" + id, p.x, p.y, dt, true);
+        p.pressed = false;
+        h.player = 0; h.color = api.color(0); h.side = "P"; h.r = r; h.sw = api.U * 0.2; h.down = down;
+        hands.push(h);
+        if (p.gone && !down) delete pointers[id];
+      });
       Object.keys(tracked).forEach(function (k) { if (!tracked[k].live) delete tracked[k]; });
       api.hands = hands; api.heads = heads; api.playerIds = ids; api.people = ids.length;
     }
 
     function setPointer(e, down) {
-      if (mode !== "pointer") return;
+      if (mode !== "pointer" && e.pointerType === "mouse") return;
       var box = canvas.getBoundingClientRect(), p = pointers[e.pointerId] || (pointers[e.pointerId] = {});
       p.x = e.clientX - box.left; p.y = e.clientY - box.top;
       if (down !== undefined) p.down = down;
+      return p;
     }
     canvas.addEventListener("pointerdown", function (e) {
-      var box = canvas.getBoundingClientRect();
-      if (mode === "pointer") taps.push({ x: e.clientX - box.left, y: e.clientY - box.top });
+      var p = setPointer(e, true);
+      if (!p) return;
+      p.pressed = true; p.gone = false;
+      // 摄像头还在找人时，手指一点就直接开玩
+      if (mode === "camera" && (state === "waiting" || state === "countdown")) begin();
+      taps.push({ x: p.x, y: p.y });
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
-      setPointer(e, true);
     });
     canvas.addEventListener("pointermove", function (e) { setPointer(e); });
+    // 手指抬起后先保留一帧，让游戏看到“松开了”
     function lift(e) {
-      if (e.pointerType === "mouse") { if (pointers[e.pointerId]) pointers[e.pointerId].down = false; }
-      else delete pointers[e.pointerId];
+      var p = pointers[e.pointerId];
+      if (!p) return;
+      if (e.type === "pointerup") setPointer(e);
+      p.down = false;
+      if (e.pointerType !== "mouse") p.gone = true;
     }
     canvas.addEventListener("pointerup", lift);
     canvas.addEventListener("pointercancel", lift);
-    canvas.addEventListener("pointerleave", function (e) { if (!pointers[e.pointerId] || !pointers[e.pointerId].down) delete pointers[e.pointerId]; });
+    canvas.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "mouse" && pointers[e.pointerId] && !pointers[e.pointerId].down) delete pointers[e.pointerId];
+    });
 
     // 体感按钮：手停在上面一会儿就按下（先要离开过一次，避免误触）
     function updateDwell(dt) {
@@ -292,7 +304,7 @@
         var rect = b.getBoundingClientRect(), d = dwell.get(b) || { t: 0, armed: false };
         var shown = rect.width > 0 && !b.hidden;
         var over = shown && mode === "camera" && api.hands.some(function (h) {
-          return h.x > rect.left && h.x < rect.right && h.y > rect.top && h.y < rect.bottom;
+          return h.side !== "P" && h.x > rect.left && h.x < rect.right && h.y > rect.top && h.y < rect.bottom;
         });
         if (!shown) { d.t = 0; d.armed = false; }
         else if (!over) { d.armed = true; d.t = Math.max(0, d.t - dt * 2); }
@@ -358,7 +370,7 @@
       if (state === "waiting") {
         if (api.hands.length) readyTime += dt; else readyTime = Math.max(0, readyTime - dt * 2);
         if (readyTime > 0.7) { state = "countdown"; countdown = 3; lastCount = 4; }
-        else banner("请站到摄像头前，让手出现在画面里");
+        else banner(navigator.maxTouchPoints > 0 ? "站到摄像头前伸出手，或直接用手指点屏幕" : "请站到摄像头前，让手出现在画面里");
       } else if (state === "countdown") {
         countdown -= dt;
         var n = Math.ceil(countdown);
